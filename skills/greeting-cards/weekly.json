@@ -1,0 +1,9 @@
+{
+ "reminders": [
+  {"id": "xmas-2026", "on": "2026-12-25", "days": 21, "needs": "templates/images/xmas", "text": "聖誕節快到了。想寄聖誕賀卡給朋友的話，對我說「寄聖誕賀卡」。"},
+  {"id": "new-year-2027", "on": "2027-01-01", "days": 14, "needs": "templates/images/new-year", "text": "新年快到了。想寄新年賀卡給朋友的話，對我說「寄新年賀卡」。"},
+  {"id": "lunar-2027", "on": "2027-02-06", "days": 21, "needs": "templates/images/lunar", "text": "農曆新年快到了。想寄賀年卡給朋友的話，對我說「寄農曆新年賀卡」。"},
+  {"id": "mid-autumn-2027", "on": "2027-09-15", "days": 21, "needs": "templates/images/mid-autumn", "text": "中秋節快到了。想寄中秋賀卡給朋友的話，對我說「寄中秋賀卡」。"},
+  {"id": "xmas-2027", "on": "2027-12-25", "days": 21, "needs": "templates/images/xmas", "text": "聖誕節快到了。想寄聖誕賀卡給朋友的話，對我說「寄聖誕賀卡」。"}
+ ]
+}

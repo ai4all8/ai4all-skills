@@ -1,0 +1,272 @@
+{
+ "release": 3,
+ "master": {
+  "version": "1.0.1",
+  "note": "修正節日提示：日期相近的節日不會再漏掉",
+  "files": {
+   "SKILL.md": {
+    "sha256": "2fae3b8e7c8b8b520b3dcbdee96f9e5629ec098b7aba1a91bc4c4572d80a2378",
+    "size": 6679
+   },
+   "VERSION": {
+    "sha256": "44e161e4495cac2cf7858043e9e6418e9579f0ddcfae826f9a372622968ce066",
+    "size": 6
+   },
+   "skill.yaml": {
+    "sha256": "fa8644856f661d3ea8ec68974d8bcf4ca6a04f035e3ca63db54a3d5289d356ed",
+    "size": 306
+   },
+   "scripts/ai4all.py": {
+    "sha256": "b64b6eb3fc7e4fe703ea17208c3de1c5cf1e43245f406df05ea123a1067f8209",
+    "size": 20923
+   },
+   "scripts/common.py": {
+    "sha256": "a70b91b1d4fd0d5c8d58021b7314313ee1831fa19c354b49e3c2a5fab062b80e",
+    "size": 3455
+   },
+   "scripts/update.py": {
+    "sha256": "acf1d6cf2acd2e578685ed144f99def946f893458f8c637140196e459172e77e",
+    "size": 10421
+   }
+  }
+ },
+ "skills": [
+  {
+   "id": "greeting-cards",
+   "version": "1.2.0",
+   "note": "新增「自己加名」名單，不用連接 Instagram 也可製作賀卡；寄出前先看過影片",
+   "title": "節日賀卡",
+   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式。",
+   "needs": "只需要可以生成有聲影片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
+   "master": "1.0.0",
+   "added": "2026-12-21",
+   "files": {
+    "SKILL.md": {
+     "sha256": "940445433aeff647af8cea7c5a9c39ecb82422844fb46c9a2ef04ad761cd8227",
+     "size": 10443
+    },
+    "VERSION": {
+     "sha256": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d",
+     "size": 6
+    },
+    "about.json": {
+     "sha256": "879224c3e49cd549474120a1e55cd7a013c61951d6d462825340d397b61edfd7",
+     "size": 434
+    },
+    "weekly.json": {
+     "sha256": "7504c669d744c0e29ef0adcf450d182d32e61474b2d0587f433a8debb6b8da97",
+     "size": 1002
+    },
+    "assets/header-watercolor-winter.jpg": {
+     "sha256": "36c8e67710fc988044bcb6d989e179a74cc512fcb780594d3131d27db3d8447c",
+     "size": 326378
+    },
+    "references/dashboard.md": {
+     "sha256": "8908d6e3c1d65ed02211922b51258368d46579241dc5d7d791982013a2343517",
+     "size": 6300
+    },
+    "templates/README.md": {
+     "sha256": "818c08010815e485722f482eb9cab94c4d9253f65a2b7018d5e352659d9e1619",
+     "size": 6569
+    },
+    "templates/index.md": {
+     "sha256": "1ac053f8c05b645879886a416af0c0be28a85edbeaea1c93c7ea8e173dc9585c",
+     "size": 5945
+    },
+    "templates/images/xmas/01-ink-dogs.jpg": {
+     "sha256": "8713c461dd4df585a331f07ea716b4ba94a23f51c205cd94528efc6ff582c185",
+     "size": 530765
+    },
+    "templates/images/xmas/02-scruffy-owls.jpg": {
+     "sha256": "834dc35021cc4385a28410cca9a39fd6245965597ac2e8d9fec15a5f99480905",
+     "size": 955799
+    },
+    "templates/images/xmas/03-quiet-reindeer.jpg": {
+     "sha256": "71bcb93da14de644e0726d38c57167978cd4d2b64977cfee9549dfd503ff96a6",
+     "size": 369967
+    },
+    "templates/images/xmas/04-rainbow-penguin.jpg": {
+     "sha256": "a6561be5187f4185a196f3c6998af17f3015ede2c6ba921785b6d15143417cce",
+     "size": 527598
+    },
+    "templates/images/xmas/05-paper-swirl-reindeer.jpg": {
+     "sha256": "c718575de307ffbaaacf1fac5fb38f437f145727a241fc2f9cbfc19d9fd92fe8",
+     "size": 722343
+    },
+    "templates/images/xmas/06-patterned-penguins.jpg": {
+     "sha256": "7feee51c5ddcccda46d416d51cf05051ec1488743432edc207768b1aefa9e142",
+     "size": 834082
+    },
+    "templates/images/xmas/07-clay-moose.jpg": {
+     "sha256": "c7ff103d4fc525a71a5287898c1b02278ef05d48d0d51d7d7149e5f7dbace32a",
+     "size": 546065
+    },
+    "templates/images/xmas/08-hong-kong-tram.jpg": {
+     "sha256": "f8a47084356a1582953121528f109c56daae9a570206e518c6e5cc98da4705c3",
+     "size": 800498
+    },
+    "templates/images/xmas/09-swirl-swans.jpg": {
+     "sha256": "0d51987e3527e8e60ec0f944d3b4372913557e709b7add3d2c4aeb20ca66b4b8",
+     "size": 709364
+    },
+    "templates/images/xmas/10-white-cabin.jpg": {
+     "sha256": "41ad91fe73b91a4c356553aebe13436040bc525f9c736abd1db1a3ee7928ee41",
+     "size": 639717
+    },
+    "templates/images/xmas/11-storybook-village.jpg": {
+     "sha256": "6014ae6258d5f8de04b8bac20720fbcd2c588f90297d08039886cb7151ec893d",
+     "size": 596836
+    },
+    "templates/images/xmas/12-white-paper-forest.jpg": {
+     "sha256": "df82be2ebe38dc8c0606ce907014d0361f859ce40ef72cf9d20e30364d9ae3c3",
+     "size": 359751
+    },
+    "templates/images/xmas/13-gold-leaf-pines.jpg": {
+     "sha256": "24df1b7aadbd86bc599ba6f1500596c3d0282edca6dd2bbf3d5d8fa7d5cedbdd",
+     "size": 817836
+    },
+    "templates/images/xmas/14-bauble-cow.jpg": {
+     "sha256": "f0a93853cde5b28708c4f5f3583bd533703d1815112201050aec47689a31562f",
+     "size": 528631
+    },
+    "templates/images/xmas/15-llama-tree.jpg": {
+     "sha256": "a47d49be8292209e934876460f863640959624ccadf94ea66f0be5a7d93541f3",
+     "size": 287728
+    },
+    "templates/images/xmas/16-brushstroke-wreath.jpg": {
+     "sha256": "042f72caa710f2d2944210012775229a520a69be333069c3f84da9f0424b683e",
+     "size": 555917
+    },
+    "templates/images/xmas/17-light-ribbon-star.jpg": {
+     "sha256": "00988460ec277aaa897eb55be525441809e91e9a52d2bb13efe7583c51be4f86",
+     "size": 299679
+    },
+    "templates/images/xmas/18-ink-forest.jpg": {
+     "sha256": "71abb4cf9b2239ee0d65d31b57d8bea90e6986e6cb364958dca7981145c6f5b0",
+     "size": 652099
+    },
+    "templates/images/xmas/19-patchwork-fox.jpg": {
+     "sha256": "680cd3effca7e8a7575cb0745b695cba3068d155297a0d8b66b71a1acc02ed66",
+     "size": 1062983
+    },
+    "templates/images/xmas/20-patchwork-goose.jpg": {
+     "sha256": "5a8e63f65a592796ebb13bf72747bd78ec376c5c81ef7eef47cd6ea7ba2107bd",
+     "size": 414489
+    },
+    "templates/prompts/xmas/01-ink-dogs.md": {
+     "sha256": "5fdbfd4c45d25c2da211e0295274c2fb3c685e6ffaadc2e715e9108ea1164435",
+     "size": 2461
+    },
+    "templates/prompts/xmas/02-scruffy-owls.md": {
+     "sha256": "78e65bbae825e319bf50de75ba3ea81da578b181e6d9bde9b3043b9d0d532ff5",
+     "size": 2431
+    },
+    "templates/prompts/xmas/03-quiet-reindeer.md": {
+     "sha256": "a458dc74869e57ae84dcd25358a350b8609dc83feacd4f2478f5d1a5d4d04ca5",
+     "size": 2378
+    },
+    "templates/prompts/xmas/04-rainbow-penguin.md": {
+     "sha256": "cd9f8012f5e5a6db64e99bc5f3c7d227834d4650c4ef0893777e537803f06c19",
+     "size": 2406
+    },
+    "templates/prompts/xmas/05-paper-swirl-reindeer.md": {
+     "sha256": "86348255cd7c1814be197ce83df7eb092aa3220c64b4b3b7789a5006247eb797",
+     "size": 2423
+    },
+    "templates/prompts/xmas/06-patterned-penguins.md": {
+     "sha256": "aa5e760b94e060483a1a4918d148bc9eb35f2b1b611214a68fc441ea3cc6bce4",
+     "size": 2462
+    },
+    "templates/prompts/xmas/07-clay-moose.md": {
+     "sha256": "287768e5bc7f1646832fb756a4986dcf1d3bf8289a1e91192a58687738cdb188",
+     "size": 2428
+    },
+    "templates/prompts/xmas/08-hong-kong-tram.md": {
+     "sha256": "3cfca950695cd7c52b82aa6dbf63faa90ff46ae921d18c1d8ea7d302eb3e8e48",
+     "size": 2532
+    },
+    "templates/prompts/xmas/09-swirl-swans.md": {
+     "sha256": "28b105346e5296d9aec7a655bbe9d1b77c1e54dde6c47d90b2cf37dbf4a00ed3",
+     "size": 2491
+    },
+    "templates/prompts/xmas/10-white-cabin.md": {
+     "sha256": "552888c0d3c78754f95a6ce6c8d3a3185d4623c061b2de0b30d4e4a7ec246302",
+     "size": 2437
+    },
+    "templates/prompts/xmas/11-storybook-village.md": {
+     "sha256": "80a015e4a52a8e8675640ef5c3e55487f2533c94fad0ba3dd2afcfa7542a2b27",
+     "size": 2578
+    },
+    "templates/prompts/xmas/12-white-paper-forest.md": {
+     "sha256": "40b7d725967ae516488fb0c190919a8b10b9354bd89c4bb99d15534af47469ab",
+     "size": 2450
+    },
+    "templates/prompts/xmas/13-gold-leaf-pines.md": {
+     "sha256": "03adb6f4b098b821b10a56b82ea4f658a73d0cf289dd24e5ffadb7fed061a76e",
+     "size": 2421
+    },
+    "templates/prompts/xmas/14-bauble-cow.md": {
+     "sha256": "38152413d2ed5d0485fa11549d6b749e3eea243bf7f492866df9f187d4a25c66",
+     "size": 2395
+    },
+    "templates/prompts/xmas/15-llama-tree.md": {
+     "sha256": "d5f02132395162211123754ceb7c490d1258eefbad820cc84110d1b81e3a2234",
+     "size": 2382
+    },
+    "templates/prompts/xmas/16-brushstroke-wreath.md": {
+     "sha256": "598b7f83fee6b45ca9e221425823e23634df52d89ec45b6dd10e677b2bfafd54",
+     "size": 2484
+    },
+    "templates/prompts/xmas/17-light-ribbon-star.md": {
+     "sha256": "c23bacef6b22d049417bc8634006494b90a8d6bde93370fa8d9f04850cdb101c",
+     "size": 2502
+    },
+    "templates/prompts/xmas/18-ink-forest.md": {
+     "sha256": "110a99464315468421b803727839ef4851cf694f4f6a2ab8ede0c33863113528",
+     "size": 2365
+    },
+    "templates/prompts/xmas/19-patchwork-fox.md": {
+     "sha256": "746768d8045b316e8d05ac77b3e75a21efbe02a6e853509f2efca4f543d8a3aa",
+     "size": 2310
+    },
+    "templates/prompts/xmas/20-patchwork-goose.md": {
+     "sha256": "0812563b644c04fdb1d36ed60844c9be1f2547d69c043fde5114c385c1dea263",
+     "size": 2450
+    }
+   }
+  },
+  {
+   "id": "hk-drama",
+   "version": "1.0.0",
+   "note": "",
+   "title": "HK Drama 4ALL",
+   "line": "最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介，附 YouTube 連結。",
+   "needs": "",
+   "master": "1.0.0",
+   "added": "2026-12-21",
+   "files": {
+    "SKILL.md": {
+     "sha256": "8053bd7c5ba32113069ecca8aab8adf6082fa7a9a98b841fef7c21880809ff5f",
+     "size": 3659
+    },
+    "VERSION": {
+     "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+     "size": 6
+    },
+    "about.json": {
+     "sha256": "950ed0dc13b7635047707cd7cd8bd40ab8a7031087d97027f020ac695c47b736",
+     "size": 239
+    },
+    "data/notes.json": {
+     "sha256": "33b1a78a686581c93488251b48c52a6c41e0a7e424daeaae175b59ffa5d1d0df",
+     "size": 5697
+    },
+    "scripts/hk_drama.py": {
+     "sha256": "c2510ba84521cb7f141e53e363bce50c1e0d09f8469d9dc9abd48bd20e35a575",
+     "size": 12559
+    }
+   },
+   "entry": "scripts/hk_drama.py"
+  }
+ ]
+}

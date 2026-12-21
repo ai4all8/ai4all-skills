@@ -1,0 +1,717 @@
+"""Runs a copy of the AI4All master skill against made-up servers on this computer:
+    python3 -m unittest discover tests
+The repository, the drama list, the video feed and the notice service here are invented, so nothing is fetched
+from the internet and no video data is stored in the repository."""
+import collections
+import datetime
+import hashlib
+import http.server
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MASTER = os.path.join(HERE, "ai4all")
+DRAMA = os.path.join(HERE, "skills", "hk-drama")
+NOT_OURS = ("state.json", "catalog.json", "picture.jpg", "weekly.jpg")
+WEEK = 7 * 86400
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def ep(vid, day, label="", kind="episode", title="", views=10):
+    return {"videoId": vid, "title": title or "《歌%s》MV" % vid, "label": label, "publishedAt": "2026-12-%02dT10:00:00Z" % day, "type": kind, "views": views}
+
+
+def fake_catalogue():
+    dramas = []
+    for i in range(6):          # six 原創港劇 by different creators
+        eps = [ep("hk%d-%d" % (i, n), 1 + i + n, "第%d集" % n) for n in (1, 2)]
+        dramas.append({"id": "hk%d" % i, "channelId": "ch%d" % i, "title": "劇%d" % i, "kind": "series", "group": "hk", "episodes": eps})
+    dramas[5]["episodes"].append(ep("trailer", 28, "預告", "extra"))          # newer than anything, but only a trailer
+    for i in range(6):
+        dramas.append({"id": "canto%d" % i, "channelId": "ca%d" % i, "title": "粵%d" % i, "kind": "series", "group": "canto",
+                       "episodes": [ep("ca%d" % i, 1, "第1集", views=900 - i)]})
+        dramas.append({"id": "song%d" % i, "channelId": "so%d" % i, "title": "歌單%d" % i, "kind": "films", "group": "music",
+                       "episodes": [ep("so%d" % i, 1, views=500 - i)]})
+    return {"channels": [], "dramas": dramas, "featured": {"dramaPicks": ["hk0"], "special": ["so3"], "picks": [{"video": "so3"}, {"video": "gone"}]}}
+
+
+def feed(*videos):
+    """AI4All's channel feed: (video id, days ago, title as the feed writes it)."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    rows = "".join("<entry><id>yt:video:%s</id><yt:videoId>%s</yt:videoId><title>%s</title><published>%s</published></entry>"
+                   % (v, v, t, (now - datetime.timedelta(days=d)).isoformat(timespec="seconds")) for v, d, t in videos)
+    return ("<?xml version='1.0' encoding='UTF-8'?><feed><title>AI4All</title>%s</feed>" % rows).encode()
+
+
+def day(offset):
+    return (datetime.date.today() + datetime.timedelta(days=offset)).isoformat()
+
+
+class Web(http.server.BaseHTTPRequestHandler):
+    routes, hits, notices, service_up = {}, collections.Counter(), {}, True
+
+    def answer(self, body):
+        self.send_response(200 if body is not None else 404)
+        self.end_headers()
+        if body is not None:
+            self.wfile.write(body)
+
+    def do_GET(self):
+        Web.hits[self.path] += 1
+        body = Web.routes.get(self.path)
+        if body is None and self.path.startswith("/service/api/status/"):       # the notice service
+            if not Web.service_up:
+                return self.send_error(503)
+            body = json.dumps(Web.notices.get(self.path.rsplit("/", 1)[1], {"stopped": False, "off": []})).encode()
+        self.answer(body)
+
+    def do_POST(self):                 # the notice service: /service/s/<code>
+        if not Web.service_up:
+            return self.send_error(503)
+        said = dict(x.split("=") for x in self.rfile.read(int(self.headers["Content-Length"])).decode().split("&"))
+        n = Web.notices.setdefault(self.path.rsplit("/", 1)[1], {"stopped": False, "off": []})
+        if "stop" in said:
+            n["stopped"] = said["stop"] == "1"
+        else:
+            n["off"] = sorted(set(n["off"]) - {said["kind"]} | ({said["kind"]} if said["off"] == "1" else set()))
+        self.answer(json.dumps(n).encode())
+
+    def log_message(self, *_):
+        pass
+
+
+class Case(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Web)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.base = "http://127.0.0.1:%d" % cls.server.server_port
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def local(self, name, data):
+        """A script with the test servers in place of the real addresses."""
+        if not name.endswith(".py"):
+            return data
+        s = data.decode()
+        for real, test in (("https://www.youtube.com/feeds/videos.xml?playlist_id=UULFzVyHw2_5S9TyhTVhhjnnKw", "/feed"), ("https://skills.4all.dev", "/service"),
+                           ("https://raw.githubusercontent.com/ai4all8/ai4all-skills", "/repo"), ("https://i.ytimg.com", "/yt"),
+                           ("https://hk-drama.4all.dev", "/site")):
+            s = s.replace(real, self.base + test)
+        return s.replace("time.sleep(3 * (n + 1))", "pass").encode()
+
+    def real(self, folder, master=False):
+        out = {}
+        for d, dirs, names in os.walk(folder):
+            dirs[:] = [x for x in dirs if x != "__pycache__" and not x.startswith(".") and not (master and d == folder and x == "skills")]
+            for n in names:
+                path = os.path.relpath(os.path.join(d, n), folder).replace(os.sep, "/")
+                if path not in NOT_OURS:
+                    with open(os.path.join(d, n), "rb") as f:
+                        out[path] = self.local(n, f.read())
+        return out
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.root = os.path.join(self.tmp, "ai4all")
+        Web.routes, Web.hits, Web.notices, Web.service_up = {}, collections.Counter(), {}, True
+        reminders = [{"id": "soon", "on": day(10), "days": 21, "needs": "templates/images/xmas", "text": "聖誕節快到了。"},
+                     {"id": "far", "on": day(60), "days": 21, "text": "太早了。"}, {"id": "past", "on": day(-1), "text": "過了。"},
+                     {"id": "none-yet", "on": day(5), "needs": "templates/images/lunar", "text": "未有模板。"}]
+        self.repo = {
+            "master": self.real(MASTER, True),
+            "cards": {"SKILL.md": b"# cards\n", "weekly.json": json.dumps({"reminders": reminders}).encode(),
+                      "templates/index.md": b"one card\n", "templates/images/xmas/01.jpg": b"picture one"},
+            "hk-drama": self.real(DRAMA),
+        }
+        self.meta = {"cards": {"title": "節日賀卡", "line": "寄賀卡。", "needs": "Instagram"},
+                     "hk-drama": {"title": "HK Drama 4ALL", "line": "最新港劇。", "entry": "scripts/hk_drama.py", "master": "1.0.0"}}
+        self.versions, self.notes, self.release = {p: "1.0.0" for p in self.repo}, {}, 2
+        self.repo["master"]["VERSION"] = b"1.0.0\n"          # whatever version the real one has reached
+        for path, data in self.repo["master"].items():
+            self.write(path, data)
+        self.publish()                                         # release 3
+        Web.routes["/site/api/catalog"] = json.dumps(fake_catalogue()).encode()
+        Web.routes["/feed"] = feed(("vidNEW00001", 2, "【AI 教學應用】新片 A &amp; B | 副題 | 再副題"), ("vidOLD00001", 20, "舊片"))
+
+    # ---- the made-up repository ----
+
+    def publish(self, release=None, versions=None, notes=None, change=None, listed=None, spoil=None, meta=None):
+        """A release. change: {part: {path: bytes, or None to take the file away}}. listed: lines added to the list
+        with no file behind them. spoil: bytes served in place of the listed ones."""
+        self.release = release or self.release + 1
+        self.versions.update(versions or {})
+        self.notes.update(notes or {})
+        self.meta.update(meta or {})
+        for part, files in (change or {}).items():
+            self.versions.setdefault(part, "1.0.0")
+            for path, data in files.items():
+                self.repo.setdefault(part, {})[path] = data
+                if data is None:
+                    del self.repo[part][path]
+        cat = {"release": self.release, "skills": []}
+        for part, files in self.repo.items():
+            files["VERSION"] = (self.versions[part] + "\n").encode()
+            lines = {p: {"sha256": sha(b), "size": len(b)} for p, b in files.items()}
+            lines.update((listed or {}).get(part, {}))
+            for p, b in {**files, **(spoil or {}).get(part, {})}.items():
+                Web.routes["/repo/r%d/%s%s" % (self.release, "ai4all/" if part == "master" else "skills/%s/" % part, p)] = b
+            entry = {"version": self.versions[part], "note": self.notes.get(part, ""), "files": lines}
+            if part == "master":
+                cat["master"] = entry
+            else:
+                cat["skills"].append({"id": part, **self.meta[part], **entry})
+        Web.routes["/repo/main/catalog.json"] = json.dumps(cat).encode()
+        return cat
+
+    # ---- the installed copy ----
+
+    def write(self, path, data):
+        target = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "wb") as f:
+            f.write(data)
+
+    def read(self, path):
+        with open(os.path.join(self.root, path), encoding="utf-8") as f:
+            return f.read()
+
+    def has(self, path):
+        return os.path.exists(os.path.join(self.root, path))
+
+    def state(self, skill=None):
+        return json.loads(self.read("skills/%s/state.json" % skill if skill else "state.json"))
+
+    def edit_state(self, **changes):
+        self.write("state.json", json.dumps({**self.state(), **changes}).encode())
+
+    def a_week_later(self):
+        s = self.state()
+        self.edit_state(checked=s["checked"] - WEEK, videos_at=s["videos_at"] - WEEK, last=s["last"] and {**s["last"], "at": s["last"]["at"] - WEEK})
+
+    def run_it(self, *args, script="scripts/ai4all.py", ok=True):
+        r = subprocess.run([sys.executable, "-B", os.path.join(self.root, script), *args], capture_output=True, text=True, timeout=120)
+        if ok:
+            self.assertEqual(r.returncode, 0, r.stderr)
+        self.err = r.stderr
+        return r.stdout
+
+    def drama(self, *args):
+        return self.run_it(*args, script="skills/hk-drama/scripts/hk_drama.py")
+
+    def weekly(self):
+        return json.loads(self.run_it("weekly"))
+
+    def turn_on(self, *more, install="all"):
+        return json.loads(self.run_it("setup", "--weekly", "yes", "--install", install, *more))
+
+    def folder(self):
+        out = {}
+        for d, dirs, names in os.walk(self.root):
+            dirs[:] = [x for x in dirs if x != "__pycache__"]
+            for n in names:
+                if n not in NOT_OURS:
+                    with open(os.path.join(d, n), "rb") as f:
+                        out[os.path.relpath(os.path.join(d, n), self.root)] = f.read()
+        return out
+
+    def module(self, name, path):
+        """A script of the installed copy, loaded here to call its functions."""
+        for m in ("common", "update", "ai4all", "hk_drama"):
+            sys.modules.pop(m, None)
+        folder = os.path.join(self.root, os.path.dirname(path))
+        sys.path.insert(0, folder)
+        self.addCleanup(lambda: folder in sys.path and sys.path.remove(folder))
+        os.environ.pop("AI4ALL_HOME", None)
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location(name, os.path.join(self.root, path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def row(self, name, vid, drama):
+        return "%s | [觀看](https://youtu.be/%s) | [劇集頁](%s/site/drama/%s/%s)" % (name, vid, self.base, drama, vid)
+
+    def end(self, youtube=True):
+        page = "%s/service/s/%s" % (self.base, self.state()["code"])
+        return ("影片來自 YouTube · " if youtube else "") + "[通知設定](%s) · [全部停止](%s/stop)" % (page, page)
+
+
+class Setup(Case):
+    def test_nothing_is_sent_or_added_before_the_user_says_yes(self):
+        self.assertEqual(self.weekly()["action"], "stop")
+        out = json.loads(self.run_it("setup", "--links", "plain"))
+        self.assertIn("none", out["task"])
+        self.assertEqual((out["skills"], self.has("skills")), ([], False))
+        self.assertEqual(self.weekly()["action"], "stop")
+
+    def test_setup_adds_the_chosen_skills_and_names_the_task(self):
+        out = self.turn_on()
+        self.assertEqual([(a["id"], a["read"]) for a in out["added"]], [("cards", "skills/cards/SKILL.md"), ("hk-drama", "skills/hk-drama/SKILL.md")])
+        self.assertEqual(out["added"][0]["needs"], "Instagram")
+        self.assertEqual(self.read("skills/cards/templates/images/xmas/01.jpg"), "picture one")
+        self.assertEqual(self.drama("selfcheck").strip(), "ok 1.0.0")
+        self.assertEqual((out["task"]["name"], out["notices"]), ("AI4All weekly", "%s/service/s/%s" % (self.base, self.state()["code"])))
+        self.assertEqual(self.state()["installed"], {"cards": "1.0.0", "hk-drama": "1.0.0"})
+
+    def test_only_what_the_user_chose_is_added(self):
+        out = self.turn_on(install="hk-drama")
+        self.assertEqual((out["skills"], self.has("skills/cards")), (["hk-drama"], False))
+        rows = [json.loads(x) for x in self.run_it("skills").splitlines()]
+        self.assertEqual([(r["id"], r["added"]) for r in rows], [("cards", False), ("hk-drama", True)])
+        self.assertEqual(json.loads(self.run_it("install", "cards"))["read"], "skills/cards/SKILL.md")
+        self.assertEqual(json.loads(self.run_it("remove", "hk-drama"))["skills"], ["cards"])
+        self.assertFalse(self.has("skills/hk-drama"))
+        self.assertIn("no skill named", self.run_it("install", "../x", ok=False) + self.err)
+
+    def test_send_times_stay_inside_the_window_and_spread(self):
+        m = self.module("ai4all", "scripts/ai4all.py")
+        seen = collections.Counter()
+        for _ in range(6000):
+            s = m.draw_slot()
+            h = int(s["time"][:2])
+            self.assertTrue((s["day"], True) in (("Saturday", 12 <= h < 23), ("Sunday", 8 <= h < 12)), s)
+            self.assertEqual(s["cron"], "%d %d * * %d" % (int(s["time"][3:]), h, {"Saturday": 6, "Sunday": 0}[s["day"]]))
+            seen[s["day"] + s["time"]] += 1
+        self.assertGreater(len(seen), 880)                    # of 900 minutes
+        self.assertLess(max(seen.values()), 40)
+
+    def test_setup_again_keeps_time_code_and_skills(self):
+        self.turn_on()
+        before = self.state()
+        self.run_it("setup", "--auto-update", "yes")
+        after = self.state()
+        self.assertEqual({k: after[k] for k in ("slot", "code", "installed", "weekly")}, {k: before[k] for k in ("slot", "code", "installed", "weekly")})
+        self.assertTrue(after["auto_update"])
+
+
+class Weekly(Case):
+    def test_message_layout(self):
+        self.turn_on()
+        out = self.weekly()
+        self.assertEqual(out["action"], "send")
+        site = self.base + "/site"
+        self.assertEqual(out["caption"].split("\n"), [
+            "**AI4All 新片**", "【AI 教學應用】新片 A & B | [觀看](https://youtu.be/vidNEW00001)", "[更多](https://www.youtube.com/@AI4All-edu)", "",
+            "**節日賀卡**", "聖誕節快到了。", "",
+            "**最新更新**", self.row("《劇5》第2集", "hk5-2", "hk5"), self.row("《劇4》第2集", "hk4-2", "hk4"), self.row("《劇3》第2集", "hk3-2", "hk3"),
+            "[更多](%s/group/latest)" % site, "", "**為你推介**", self.row("《劇0》第1集", "hk0-1", "hk0"), self.row("《歌so3》", "so3", "song3"),
+            "[更多](%s/)" % site, "", self.end()])
+        self.assertIsNone(out["picture"])       # no thumbnails on the made-up server: the text still goes
+
+    def test_a_video_and_a_reminder_are_told_once_and_recommendations_move_on(self):
+        self.turn_on()
+        first = self.weekly()["caption"]
+        self.assertEqual(self.weekly()["caption"], first)     # a second run the same day repeats the message
+        self.a_week_later()
+        second = self.weekly()["caption"]
+        self.assertNotIn("AI4All 新片", second)
+        self.assertNotIn("聖誕節快到了", second)
+        recs = lambda c: set(re.findall(r"youtu\.be/([\w-]+)", c.split("為你推介")[1]))
+        self.assertFalse(recs(first) & recs(second))
+        Web.routes["/feed"] = feed(("vidNEW00002", 1, "下一條"), ("vidNEW00001", 9, "新片"), ("vidOLD00001", 27, "舊片"))
+        self.a_week_later()
+        self.assertIn("下一條 | [觀看](https://youtu.be/vidNEW00002)", self.weekly()["caption"])
+
+    def remind(self, *dates):
+        """The cards skill with a reminder this many days ahead for each name, in this order."""
+        rows = [{"id": n, "on": day(d), "days": 21, "text": "%s快到了。" % n} for n, d in dates]
+        self.publish(change={"cards": {"weekly.json": json.dumps({"reminders": rows}).encode()}})
+
+    def test_reminders_that_overlap_are_each_told_once_the_nearest_first(self):
+        self.remind(("新年", 13), ("聖誕節", 6))
+        self.turn_on()
+        first = self.weekly()["caption"]
+        self.assertIn("聖誕節快到了。", first)
+        self.assertNotIn("新年快到了。", first)               # it can wait a week
+        self.a_week_later()
+        second = self.weekly()["caption"]
+        self.assertIn("新年快到了。", second)
+        self.assertNotIn("聖誕節快到了。", second)
+        self.a_week_later()
+        self.assertNotIn("快到了。", self.weekly()["caption"])
+
+    def test_a_reminder_that_cannot_wait_a_week_is_told_with_the_nearest(self):
+        self.remind(("甲節", 2), ("乙節", 5), ("丙節", 12))
+        self.turn_on()
+        first = self.weekly()["caption"]
+        self.assertIn("甲節快到了。\n乙節快到了。", first)
+        self.assertNotIn("丙節", first)
+        self.a_week_later()
+        self.assertIn("丙節快到了。", self.weekly()["caption"])
+
+    def test_stop_link_pressed(self):
+        self.turn_on()
+        Web.notices[self.state()["code"]] = {"stopped": True, "off": []}
+        Web.hits.clear()
+        out = self.weekly()
+        self.assertEqual(out["action"], "stop")
+        self.assertNotIn("caption", out)
+        self.assertEqual(Web.hits["/site/api/catalog"] + Web.hits["/feed"], 0)
+        self.assertFalse(self.state()["weekly"])
+        Web.notices.clear()                                   # switched on again on the page after the task has gone
+        self.assertEqual(self.weekly()["action"], "stop")
+
+    def test_starting_again_works_and_old_links_still_do(self):
+        self.turn_on()
+        code, slot = self.state()["code"], self.state()["slot"]
+        Web.notices[code] = {"stopped": True, "off": ["videos"]}
+        self.assertEqual(self.weekly()["action"], "stop")
+        self.run_it("setup", "--weekly", "yes")
+        self.assertEqual((self.state()["code"], self.state()["slot"]), (code, slot))
+        out = self.weekly()
+        self.assertEqual(out["action"], "send")
+        self.assertNotIn("AI4All 新片", out["caption"])        # the kind switched off earlier stays off
+        Web.service_up = False                                # service down: say so, and stay off
+        self.run_it("setup", "--weekly", "no")
+        self.run_it("setup", "--weekly", "yes", ok=False)
+        self.assertFalse(self.state()["weekly"])
+
+    def test_each_kind_of_notice_can_be_switched_off(self):
+        self.turn_on()
+        code = self.state()["code"]
+        out = json.loads(self.run_it("notices", "--off", "videos"))
+        self.assertEqual((out["off"], out["kinds"]), (["videos"], ["videos", "skills", "cards", "hk-drama"]))
+        c = self.weekly()["caption"]
+        self.assertNotIn("AI4All 新片", c)
+        self.assertIn("最新更新", c)
+        Web.notices[code] = {"stopped": False, "off": ["hk-drama", "cards"]}
+        self.edit_state(last=None)
+        Web.hits.clear()
+        c = self.weekly()["caption"]
+        self.assertEqual(Web.hits["/site/api/catalog"], 0)    # a part that is off is not even read
+        self.assertEqual(c.split("\n")[0], "**AI4All 新片**")
+        self.assertNotIn("最新更新", c)
+        Web.notices[code] = {"stopped": False, "off": ["hk-drama", "cards", "videos", "skills"]}
+        self.edit_state(last=None)
+        self.assertEqual(self.weekly()["action"], "skip")     # everything off, task kept: the user can switch one back on
+        self.assertEqual(json.loads(self.run_it("notices", "--on", "videos"))["off"], ["cards", "hk-drama", "skills"])
+
+    def test_no_message_when_the_notice_service_is_down_and_no_part_for_a_list_that_is(self):
+        self.turn_on()
+        path = "/service/api/status/" + self.state()["code"]
+        for bad in (b"<html>", b'{"stopped": "no"}', b"{}", b'{"stopped": false, "off": "x"}'):
+            Web.routes[path] = bad
+            self.assertEqual(self.weekly()["action"], "skip", bad)
+        del Web.routes[path]
+        Web.service_up = False
+        self.assertEqual(self.weekly()["action"], "skip")
+        Web.service_up = True
+        del Web.routes["/site/api/catalog"], Web.routes["/feed"]
+        c = self.weekly()["caption"]                          # the reminder still goes; the parts that failed are left out
+        self.assertEqual(c.split("\n"), ["**節日賀卡**", "聖誕節快到了。", "", self.end(youtube=False)])
+        self.assertTrue(self.state()["weekly"])
+
+    def test_plain_links_for_chats_without_word_links(self):
+        self.turn_on("--links", "plain")
+        c = self.weekly()["caption"]
+        self.assertNotRegex(c, r"\]\(|\*\*")
+        page = "%s/service/s/%s" % (self.base, self.state()["code"])
+        self.assertEqual(c.split("\n")[-3:], ["影片來自 YouTube", "通知設定：" + page, "全部停止：%s/stop" % page])
+        self.assertIn("【AI 教學應用】新片 A & B\nhttps://youtu.be/vidNEW00001", c)
+
+    def test_picture_is_two_by_two_with_the_new_video_first(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow is not installed")
+        def shot(colour):
+            buf = io.BytesIO()
+            Image.new("RGB", (1280, 720), colour).save(buf, "JPEG")
+            return buf.getvalue()
+        Web.routes["/yt/vi/vidNEW00001/hq720.jpg"] = shot("red")
+        for v in ("hk5-2", "hk4-2"):
+            Web.routes["/yt/vi/%s/hq720.jpg" % v] = shot("blue")
+        Web.routes["/yt/vi/hk0-1/mqdefault.jpg"] = shot("blue")   # one video without the large size
+        self.turn_on()
+        with Image.open(self.weekly()["picture"]) as img:
+            self.assertEqual(img.size, (1288, 728))
+            r, g, b = img.getpixel((100, 100))
+            self.assertTrue(r > 200 and b < 60)               # AI4All's own video is the first picture
+
+    def test_news_when_the_user_asks(self):
+        self.turn_on(install="hk-drama")
+        c = json.loads(self.run_it("news"))["caption"]
+        self.assertEqual(c.split("\n")[:3], ["**AI4All 新片**", "【AI 教學應用】新片 A & B | [觀看](https://youtu.be/vidNEW00001)", "舊片 | [觀看](https://youtu.be/vidOLD00001)"])
+        self.assertIn("**未安裝的技能**\n節日賀卡：寄賀卡。", c)
+
+
+class NewThings(Case):
+    COOKING = {"change": {"cooking": {"SKILL.md": b"# cooking\n"}}, "meta": {"cooking": {"title": "煮食", "line": "教你煮餸。"}}}
+
+    def test_a_new_skill_is_recommended_once_and_added_only_on_request(self):
+        self.turn_on()
+        self.weekly()
+        self.publish(**self.COOKING)
+        self.a_week_later()
+        c = self.weekly()["caption"]
+        self.assertIn("**新技能**\n煮食：教你煮餸。 想用的話，對我說「安裝煮食」。", c)
+        self.assertFalse(self.has("skills/cooking"))
+        self.a_week_later()
+        self.assertNotIn("新技能", self.weekly()["caption"])
+        self.assertEqual(json.loads(self.run_it("install", "cooking"))["read"], "skills/cooking/SKILL.md")
+        self.assertEqual(self.read("skills/cooking/SKILL.md"), "# cooking\n")
+
+    def test_new_skill_notices_can_be_off(self):
+        self.turn_on()
+        self.weekly()
+        self.publish(**self.COOKING)
+        Web.notices[self.state()["code"]] = {"stopped": False, "off": ["skills"]}
+        self.a_week_later()
+        self.assertNotIn("新技能", self.weekly()["caption"])
+        self.assertNotIn("cooking", self.state()["announced"])    # still news when the user switches the notice back on
+
+    def test_a_skill_takes_only_its_new_files_and_says_so_once(self):
+        self.turn_on("--auto-update", "yes")
+        self.weekly()
+        self.write("skills/cards/state.json", b'{"mine": 1}')
+        self.publish(versions={"cards": "1.0.1"}, notes={"cards": "新增 1 款賀卡，取消 1 款"},
+                     change={"cards": {"templates/images/xmas/02.jpg": b"picture two", "templates/images/xmas/01.jpg": None, "templates/index.md": b"another card\n"}})
+        self.a_week_later()
+        Web.hits.clear()
+        c = self.weekly()["caption"]
+        self.assertIn("**節日賀卡**\n已更新：新增 1 款賀卡，取消 1 款", c)
+        fetched = sorted(p.split("/skills/cards/")[1] for p in Web.hits if "/skills/cards/" in p)
+        self.assertEqual(fetched, ["VERSION", "templates/images/xmas/02.jpg", "templates/index.md"])
+        self.assertEqual((self.has("skills/cards/templates/images/xmas/01.jpg"), self.read("skills/cards/templates/images/xmas/02.jpg")), (False, "picture two"))
+        self.assertEqual((self.state("cards"), self.state()["installed"]["cards"]), ({"mine": 1}, "1.0.1"))
+        self.assertFalse([x for x in os.listdir(self.root) if x in (".new", ".old")])
+        self.a_week_later()
+        self.assertNotIn("已更新", self.weekly()["caption"])
+
+    def test_the_master_updates_itself_and_says_so_once(self):
+        self.turn_on("--auto-update", "yes")
+        code = self.state()["code"]
+        self.publish(versions={"master": "1.9.0"}, notes={"master": "加入新功能"},
+                     change={"master": {"scripts/ai4all.py": self.repo["master"]["scripts/ai4all.py"].replace("\"AI4All 新片\"".encode(), "\"AI4All 新片（新版）\"".encode())}})
+        self.edit_state(checked=0)
+        lines = self.weekly()["caption"].split("\n")
+        self.assertEqual(lines[0], "**AI4All 新片（新版）**")   # the new version wrote this very message
+        self.assertEqual(lines[-2], "AI4All 技能已由 1.0.0 更新至 1.9.0：加入新功能")
+        self.assertEqual((self.read("VERSION").strip(), self.state()["code"], sorted(self.state()["installed"])), ("1.9.0", code, ["cards", "hk-drama"]))
+        self.a_week_later()
+        self.assertNotIn("更新至", self.weekly()["caption"])
+
+    def test_looks_every_seven_days(self):
+        self.turn_on("--auto-update", "yes")
+        for ago, looks in ((3 * 86400, 0), (WEEK - 60, 1)):   # a run a minute early still counts
+            Web.hits.clear()
+            self.edit_state(checked=int(time.time()) - ago, last=None)
+            self.weekly()
+            self.assertEqual(Web.hits["/repo/main/catalog.json"], looks, ago)
+
+    def test_without_a_yes_nothing_is_taken_but_the_user_is_told_once(self):
+        self.turn_on()
+        before = self.folder()
+        self.publish(versions={"master": "1.9.0", "hk-drama": "1.0.1"}, notes={"master": "x", "hk-drama": "y"},
+                     change={"master": {"SKILL.md": b"# new\n"}, "hk-drama": {"SKILL.md": b"# new\n"}})
+        self.edit_state(checked=0)
+        self.assertIn("AI4All 有新版本。想更新的話，對我說「更新 AI4All」。", self.weekly()["caption"])
+        self.assertEqual(self.folder(), before)
+        self.a_week_later()
+        self.assertNotIn("有新版本", self.weekly()["caption"])
+        out = json.loads(self.run_it("update"))               # the user asks for it
+        self.assertEqual((out["version"], out["skills"]["hk-drama"], out["updated"]), ("1.9.0", "1.0.1", True))
+        self.assertEqual((self.read("SKILL.md"), self.read("skills/hk-drama/SKILL.md")), ("# new\n", "# new\n"))
+        self.assertFalse(json.loads(self.run_it("update"))["updated"])
+
+    def test_a_bad_release_changes_nothing_and_the_message_still_goes(self):
+        self.turn_on("--auto-update", "yes")
+        before, x = self.folder(), {"sha256": sha(b"x"), "size": 1}
+        up = {"versions": {"hk-drama": "1.0.1", "master": "1.0.1"}}
+        new = {"hk-drama": {"data/more.json": b"{}"}, "master": {"more.md": b"# more\n"}}      # what each release adds
+        cases = {
+            "changed after publishing": dict(spoil={"hk-drama": {"data/more.json": b"[]"}, "master": {"more.md": b"# not ours\n"}}),
+            "does not run": dict(change={"hk-drama": {"scripts/hk_drama.py": b"this is not python"}, "master": {"scripts/ai4all.py": b"nor is this"}}),
+            "wrong version inside": dict(spoil={"hk-drama": {"VERSION": b"9.9.9\n"}, "master": {"VERSION": b"9.9.9\n"}},
+                                         listed={p: {"VERSION": {"sha256": sha(b"9.9.9\n"), "size": 6}} for p in ("hk-drama", "master")}),
+            "outside the folder": dict(listed={"hk-drama": {"../evil.py": x}}),
+            "into another skill": dict(listed={"master": {"skills/cards/SKILL.md": x}}),
+            "the user's settings": dict(listed={"hk-drama": {"state.json": x}}),
+            "hidden path": dict(listed={"master": {"scripts/../../x.py": x}}),
+            "a script outside scripts": dict(listed={"hk-drama": {"data/run.py": x}}),
+            "a program": dict(listed={"hk-drama": {"tools/run.sh": x}}),
+            "a picture in the master": dict(listed={"master": {"art/x.jpg": x}}),
+            "file missing": dict(listed={"hk-drama": {"data/gone.json": x}, "master": {"gone.md": x}}),
+            "too large": dict(listed={"hk-drama": {"data/big.json": {"sha256": sha(b"x"), "size": 300_001}}}),
+            "an older list": dict(release=2),
+        }
+        for name, kw in cases.items():
+            with self.subTest(name):
+                self.repo["hk-drama"], self.repo["master"] = self.real(DRAMA), self.real(MASTER, True)
+                change = {p: {**new[p], **kw.get("change", {}).get(p, {})} for p in new}
+                self.publish(**{"release": self.release + 1, **up, **kw, "change": change})
+                self.edit_state(checked=0, last=None)
+                self.assertEqual(self.weekly()["action"], "send", self.err)
+                self.assertEqual(self.folder(), before)
+                self.assertEqual(self.state()["installed"]["hk-drama"], "1.0.0")
+        self.repo["hk-drama"], self.repo["master"] = self.real(DRAMA), self.real(MASTER, True)
+        self.publish(release=self.release + 5, **up, change=new)     # and the same release, sound, is taken
+        self.edit_state(checked=0, last=None)
+        self.weekly()
+        self.assertEqual((self.read("more.md"), self.read("skills/hk-drama/data/more.json"), self.read("VERSION")), ("# more\n", "{}", "1.0.1\n"))
+
+    def test_a_skill_that_fails_to_arrive_leaves_nothing_behind(self):
+        self.turn_on(install="hk-drama")
+        self.publish(spoil={"cards": {"templates/index.md": b"tampered"}})
+        self.run_it("install", "cards", ok=False)
+        self.assertIn("checksum does not match", self.err)
+        self.assertFalse(self.has("skills/cards"))
+        self.assertNotIn("cards", self.state()["installed"])
+
+    def test_put_back_when_the_swap_fails_half_way(self):
+        self.turn_on()
+        up, before = self.module("update", "scripts/update.py"), self.folder()
+        self.publish(versions={"cards": "1.0.1"}, change={"cards": {"templates/index.md": b"b\n", "SKILL.md": b"c\n", "templates/images/xmas/01.jpg": None}})
+        real, calls = os.replace, []
+        def fails_second(a, b):
+            calls.append(b)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real(a, b)
+        up.os.replace = fails_second
+        try:
+            self.assertRaises(OSError, up.sync, "cards", up.fetch_catalog())
+        finally:
+            up.os.replace = real
+        self.assertEqual(self.folder(), before)
+
+
+class Drama(Case):
+    def note(self, **more):
+        return {"tags": [], "dramas": {}, "names": {}, **more}
+
+    def test_what_the_user_likes_is_kept_in_the_skill_and_survives_setup(self):
+        self.turn_on()
+        out = json.loads(self.drama("setup", "--likes", "靈異,沒有這個"))
+        self.assertEqual((out["likes"], out["tags_not_known"]), (["靈異"], ["沒有這個"]))
+        self.weekly()
+        told = self.state("hk-drama")["recommended"]
+        self.assertEqual(json.loads(self.drama("setup", "--kind", "song")), {"kind": "song", "likes": ["靈異"]})
+        self.assertEqual(self.state("hk-drama")["recommended"], told)
+
+    def test_latest_and_recommend_when_the_user_asks(self):
+        self.turn_on()
+        c = json.loads(self.drama("latest", "--count", "2"))["caption"].split("\n")
+        self.assertEqual(c[:3], ["**最新更新**", self.row("《劇5》第2集", "hk5-2", "hk5"), self.row("《劇4》第2集", "hk4-2", "hk4")])
+        c = json.loads(self.drama("recommend", "--kind", "song", "--count", "1"))["caption"].split("\n")
+        self.assertEqual(c[:2], ["**為你推介**", self.row("《歌so3》", "so3", "song3")])
+
+    def test_everything_is_recommended_once_before_anything_repeats(self):
+        self.turn_on()
+        m = self.module("hk_drama", "skills/hk-drama/scripts/hk_drama.py")
+        cat, note, state = fake_catalogue(), self.note(), m.new_state()
+        cat["dramas"][7]["episodes"] += [ep("so0b", 2, views=3), ep("so0c", 3, views=2)]      # one list with three songs
+        self.assertEqual(cat["dramas"][7]["id"], "song0")
+        dramas, songs = [], []
+        for _ in range(8):                                    # 12 dramas, 6 lists with 8 songs between them
+            (d, a), (s, b) = m.recommend(cat, state, note, 2)
+            self.assertEqual((m.is_song(d), m.is_song(s)), (False, True))
+            self.assertNotEqual(d["channelId"], s["channelId"])
+            dramas.append(a["videoId"])
+            songs.append(b["videoId"])
+        self.assertEqual((len(set(dramas)), len(set(songs))), (8, 8))
+        self.assertEqual(songs[-2:], ["so0b", "so0c"])        # the first of every list before the second of any
+        for _ in range(4):
+            (_, a), (_, b) = m.recommend(cat, state, note, 2)  # songs start again, dramas go on
+            dramas.append(a["videoId"])
+            songs.append(b["videoId"])
+        self.assertEqual((len(set(dramas)), len(set(songs))), (12, 8))
+
+    def test_likes_come_first_and_kind_is_kept(self):
+        self.turn_on()
+        m = self.module("hk_drama", "skills/hk-drama/scripts/hk_drama.py")
+        note = self.note(tags=["靈異"], dramas={"canto4": {"tags": ["靈異"], "line": "x"}})
+        self.assertEqual(m.recommend(fake_catalogue(), {**m.new_state(), "likes": ["靈異"]}, note, 2)[0][0]["id"], "canto4")
+        for kind, want in (("song", True), ("drama", False)):
+            two = m.recommend(fake_catalogue(), {**m.new_state(), "kind": kind}, self.note(), 2)
+            self.assertEqual([m.is_song(d) for d, _ in two], [want, want])
+
+
+class Published(unittest.TestCase):
+    """The files as they are in the repository."""
+
+    def texts(self):
+        for top in (MASTER, os.path.join(HERE, "skills")):
+            for d, dirs, names in os.walk(top):
+                dirs[:] = [x for x in dirs if x != "__pycache__" and not (d == MASTER and x == "skills")]
+                for n in names:
+                    if n.endswith((".py", ".md", ".json", ".yaml", ".txt")) and n not in NOT_OURS:
+                        with open(os.path.join(d, n), encoding="utf-8") as f:
+                            yield os.path.join(d, n), f.read()
+
+    def abouts(self):
+        base = os.path.join(HERE, "skills")
+        for name in sorted(os.listdir(base)):
+            with open(os.path.join(base, name, "about.json"), encoding="utf-8") as f:
+                yield name, json.load(f)
+
+    def test_no_test_address_or_key_in_what_is_published(self):
+        for path, text in self.texts():
+            self.assertNotRegex(text, r"127\.0\.0\.1|localhost|AIza|api[_-]?key\s*=", path)
+
+    def test_the_master_names_every_skill_it_holds(self):
+        with open(os.path.join(MASTER, "SKILL.md"), encoding="utf-8") as f:
+            described = re.search(r"^description: (.+)$", f.read(), re.M).group(1)
+        for name, about in self.abouts():
+            self.assertIn(about["title"], described, name)
+
+    def test_every_skill_can_be_listed(self):
+        sys.path.insert(0, os.path.join(HERE, "tools"))
+        sys.modules.pop("update", None)
+        sys.dont_write_bytecode = True
+        try:
+            import release
+        finally:
+            sys.path.pop(0)
+        skills = []
+        for name, about in self.abouts():
+            root = os.path.join(HERE, "skills", name)
+            entry = {"entry": about["entry"]} if about.get("entry") else {}
+            skills.append({"id": name, "version": release.version_of(root), "title": about["title"], "line": about["line"], "needs": about.get("needs", ""),
+                           "master": about.get("master", "0.0.0"), "files": release.files_of(root, False), **entry})
+        cat = {"release": 1, "master": {"version": release.version_of(MASTER), "files": release.files_of(MASTER, True)}, "skills": skills}
+        self.assertEqual(release.update.check_catalog(cat), cat)
+        if os.path.exists(release.CATALOG) and not os.environ.get("AI4ALL_RELEASING"):
+            with open(release.CATALOG, encoding="utf-8") as f:
+                listed = json.load(f)
+            now = {"master": cat["master"]["files"], **{s["id"]: s["files"] for s in skills}}
+            self.assertEqual({"master": listed["master"]["files"], **{s["id"]: s["files"] for s in listed["skills"]}}, now,
+                             "files changed since catalog.json was written: run tools/release.py")
+
+    def test_every_tag_in_the_drama_skill_matches_its_data(self):
+        with open(os.path.join(DRAMA, "data", "notes.json"), encoding="utf-8") as f:
+            note = json.load(f)
+        with open(os.path.join(DRAMA, "SKILL.md"), encoding="utf-8") as f:
+            listed = re.search(r"any of (.+?)\. Leave", f.read()).group(1).split()
+        self.assertEqual(listed, note["tags"])
+
+    def test_reminders_are_dated_and_short(self):
+        for name, _ in self.abouts():
+            path = os.path.join(HERE, "skills", name, "weekly.json")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    for r in json.load(f)["reminders"]:
+                        datetime.date.fromisoformat(r["on"])
+                        self.assertTrue(r["id"] and 0 < len(r["text"]) <= 200 and 0 < r.get("days", 21) <= 60, r)
+
+
+if __name__ == "__main__":
+    unittest.main()

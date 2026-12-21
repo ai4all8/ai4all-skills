@@ -1,0 +1,9 @@
+{
+ "title": "HK Drama 4ALL",
+ "line": "最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介，附 YouTube 連結。",
+ "needs": "",
+ "entry": "scripts/hk_drama.py",
+ "master": "1.0.0",
+ "added": "2026-12-21",
+ "order": 20
+}

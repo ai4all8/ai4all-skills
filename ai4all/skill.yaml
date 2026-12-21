@@ -1,0 +1,5 @@
+name: "ai4all"
+title: "AI4All"
+description: "AI4All master skill: holds AI4All's skills (HK Drama 4ALL, festival greeting cards), adds new ones on request, and sends one weekly message with AI4All's new videos, new skills and each skill's updates."
+category: "Media and creativity"
+include_in_prompt: true
