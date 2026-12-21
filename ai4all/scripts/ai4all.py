@@ -149,7 +149,8 @@ def videos():
 
 
 def video_line(vid, title, style):
-    return "%s\nhttps://youtu.be/%s" % (title, vid) if style == "plain" else "%s | [觀看](https://youtu.be/%s)" % (title, vid)
+    page = "https://youtu.be/" + vid
+    return "%s\n%s" % (title, page) if style == "plain" else link(title, page, style)
 
 
 def new_videos(state, now, style):
@@ -255,9 +256,7 @@ def cmd_weekly(_args):
     text = "\n\n".join("\n".join(b) for b in blocks).split("\n") + [""]
     if state["notes"].get("master"):
         text.append(state["notes"].pop("master"))
-    end = ["影片來自 YouTube"] if pictures else []
-    end += [link("通知設定", state["page"], style), "想停止，對我說「停止 AI4All 訊息」"] if state["page"] else ["想更改或停止通知，對我說「AI4All 通知設定」"]
-    text.append("\n".join(end) if style == "plain" else " · ".join(end))
+    text.append("開關 " + link("通知設定", state["page"], style) if state["page"] else "開關通知，說「AI4All 通知設定」")
     count = 4 if len(pictures) >= 4 else 2 if len(pictures) >= 2 else len(pictures)
     state["last"] = {"at": now, "picture": common.picture(pictures[:count], os.path.join(ROOT, "weekly.jpg")), "caption": "\n".join(text)}
     common.save_state(state)

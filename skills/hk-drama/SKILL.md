@@ -35,7 +35,7 @@ Tell the user they can ask 「最近有甚麼新劇？」 or 「推介一套劇�
 
 For `latest` and `recommend`, send `picture` with `caption` as it is. You may add one short sentence before it. If the user does not read Chinese, keep the titles and links and translate the rest.
 
-Say only what the output says. The list has titles, dates and one line on each drama, not plots or casts. If the user asks for more, give the 劇集頁 link. If the list cannot be read, say so and give https://hk-drama.4all.dev.
+Say only what the output says. The list has titles, dates and one line on each drama, not plots or casts. If the user asks for more, give the link on its title, which opens the drama's page. If the list cannot be read, say so and give https://hk-drama.4all.dev.
 
 ## In the weekly message
 

@@ -67,7 +67,9 @@ def head(text, style):
 
 
 def link(text, url, style):
-    return "%s：%s" % (text, url) if style == "plain" else "[%s](%s)" % (text, url)
+    if style == "plain":
+        return "%s：%s" % (text, url)
+    return "[%s](%s)" % (text.replace("[", "［").replace("]", "］"), url)      # a bracket in a title would end the link early
 
 
 def thumbnail(video):

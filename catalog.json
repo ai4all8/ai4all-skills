@@ -1,15 +1,15 @@
 {
- "release": 5,
+ "release": 6,
  "master": {
-  "version": "1.0.3",
-  "note": "每週訊息會送到 WhatsApp；改完通知設定即時生效",
+  "version": "1.0.4",
+  "note": "訊息排版更適合手機：按劇名就開劇集頁",
   "files": {
    "SKILL.md": {
     "sha256": "05d2b65369fc66982295827cd8292b66887c5c28e40674193cab745b1c7185cf",
     "size": 7982
    },
    "VERSION": {
-    "sha256": "f5e5c9534532840fcd45bb002e69ed85c61dba2753450e26b448b7df1481e24d",
+    "sha256": "d1b77b88f4b9f675a900e4143ac768a21218623cfe1703ca43162388c3271bd6",
     "size": 6
    },
    "skill.yaml": {
@@ -21,12 +21,12 @@
     "size": 2257
    },
    "scripts/ai4all.py": {
-    "sha256": "f74ba7592f775bbfae3e982973bd72f932b3b3c7be385aca124808c61fa819cf",
-    "size": 20084
+    "sha256": "610098b4627b594bdfb6ffe68c231cff7186f3f380a266cdc4b553982fd7df1d",
+    "size": 19894
    },
    "scripts/common.py": {
-    "sha256": "c634b40bce76f1c04b9f674a3543732fd522fd01e7c0ea250e74788640fc6550",
-    "size": 3442
+    "sha256": "ae3721aefe7072ded8a2dcdd3bc79029ca7b7a062198440b8d26016e3f4d5066",
+    "size": 3550
    },
    "scripts/update.py": {
     "sha256": "acf1d6cf2acd2e578685ed144f99def946f893458f8c637140196e459172e77e",
@@ -241,8 +241,8 @@
   },
   {
    "id": "hk-drama",
-   "version": "1.0.1",
-   "note": "更新了更改通知的說明",
+   "version": "1.0.2",
+   "note": "按劇名就開劇集頁",
    "title": "HK Drama 4ALL",
    "line": "最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介，附 YouTube 連結。",
    "needs": "",
@@ -250,11 +250,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "643a5a6d4f2a4150807fd8b1a638e3d1f05cd58d8d910d240e79ecb0156e7abc",
-     "size": 3675
+     "sha256": "15eb12065e0602feabcad5a2d9c0d5af2e8e8cc6dfd9192b1e6aaf99b89e95cd",
+     "size": 3708
     },
     "VERSION": {
-     "sha256": "44e161e4495cac2cf7858043e9e6418e9579f0ddcfae826f9a372622968ce066",
+     "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
      "size": 6
     },
     "about.json": {
@@ -266,8 +266,8 @@
      "size": 5697
     },
     "scripts/hk_drama.py": {
-     "sha256": "c2510ba84521cb7f141e53e363bce50c1e0d09f8469d9dc9abd48bd20e35a575",
-     "size": 12559
+     "sha256": "0dfbad7adbc899e8d0cb62c56f3311d6e072ec11573cce2a453d60a43c26aa3e",
+     "size": 12675
     }
    },
    "entry": "scripts/hk_drama.py"

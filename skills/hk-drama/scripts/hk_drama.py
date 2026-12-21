@@ -88,7 +88,8 @@ def line(drama, ep, note, links):
     page = "%s/drama/%s/%s" % (SITE, drama["id"], ep["videoId"])
     if links == "plain":
         return "%s\n%s" % (name(drama, ep, note), page)
-    return "%s | [觀看](https://youtu.be/%s) | [劇集頁](%s)" % (name(drama, ep, note), ep["videoId"], page)
+    # The title opens the drama's page. Chats on a phone are about 15 characters wide, so a row holds no more than this.
+    return "%s | [觀看](https://youtu.be/%s)" % (link(name(drama, ep, note), page, links), ep["videoId"])
 
 
 # ---- choosing ----

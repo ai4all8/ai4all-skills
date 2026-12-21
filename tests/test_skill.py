@@ -237,10 +237,10 @@ class Case(unittest.TestCase):
         return mod
 
     def row(self, name, vid, drama):
-        return "%s | [觀看](https://youtu.be/%s) | [劇集頁](%s/site/drama/%s/%s)" % (name, vid, self.base, drama, vid)
+        return "[%s](%s/site/drama/%s/%s) | [觀看](https://youtu.be/%s)" % (name, self.base, drama, vid, vid)
 
-    def end(self, youtube=True):
-        return ("影片來自 YouTube · " if youtube else "") + "想更改或停止通知，對我說「AI4All 通知設定」"
+    def end(self):
+        return "開關通知，說「AI4All 通知設定」"
 
     def notices(self, *args, **kw):
         out = self.run_it("notices", *args, **kw)
@@ -312,7 +312,7 @@ class Weekly(Case):
         self.assertEqual(out["action"], "send")
         site = self.base + "/site"
         self.assertEqual(out["caption"].split("\n"), [
-            "**AI4All 新片**", "【AI 教學應用】新片 A & B | [觀看](https://youtu.be/vidNEW00001)", "[更多](https://www.youtube.com/@AI4All-edu)", "",
+            "**AI4All 新片**", "[【AI 教學應用】新片 A & B](https://youtu.be/vidNEW00001)", "[更多](https://www.youtube.com/@AI4All-edu)", "",
             "**節日賀卡**", "聖誕節快到了。", "",
             "**最新更新**", self.row("《劇5》第2集", "hk5-2", "hk5"), self.row("《劇4》第2集", "hk4-2", "hk4"), self.row("《劇3》第2集", "hk3-2", "hk3"),
             "[更多](%s/group/latest)" % site, "", "**為你推介**", self.row("《劇0》第1集", "hk0-1", "hk0"), self.row("《歌so3》", "so3", "song3"),
@@ -331,7 +331,7 @@ class Weekly(Case):
         self.assertFalse(recs(first) & recs(second))
         Web.routes["/feed"] = feed(("vidNEW00002", 1, "下一條"), ("vidNEW00001", 9, "新片"), ("vidOLD00001", 27, "舊片"))
         self.a_week_later()
-        self.assertIn("下一條 | [觀看](https://youtu.be/vidNEW00002)", self.weekly()["caption"])
+        self.assertIn("[下一條](https://youtu.be/vidNEW00002)", self.weekly()["caption"])
 
     def remind(self, *dates):
         """The cards skill with a reminder this many days ahead for each name, in this order."""
@@ -398,7 +398,7 @@ class Weekly(Case):
         self.turn_on()
         page = "https://muse.example/space/abc?x=1"
         self.assertEqual(self.notices("--page", page)["page"], page)
-        self.assertEqual(self.weekly()["caption"].split("\n")[-1], "影片來自 YouTube · [通知設定](%s) · 想停止，對我說「停止 AI4All 訊息」" % page)
+        self.assertEqual(self.weekly()["caption"].split("\n")[-1], "開關 [通知設定](%s)" % page)
         for bad in ("http://x.example/a", "https://x.example/a) [b](c", "javascript:alert(1)"):
             self.notices("--page", bad, ok=False)
         self.assertEqual(self.notices()["page"], page)
@@ -408,14 +408,14 @@ class Weekly(Case):
         self.turn_on()
         del Web.routes["/site/api/catalog"], Web.routes["/feed"]
         c = self.weekly()["caption"]                          # the reminder still goes; the parts that failed are left out
-        self.assertEqual(c.split("\n"), ["**節日賀卡**", "聖誕節快到了。", "", self.end(youtube=False)])
+        self.assertEqual(c.split("\n"), ["**節日賀卡**", "聖誕節快到了。", "", self.end()])
         self.assertTrue(self.state()["weekly"])
 
     def test_plain_links_for_chats_without_word_links(self):
         self.turn_on("--links", "plain")
         c = self.weekly()["caption"]
         self.assertNotRegex(c, r"\]\(|\*\*")
-        self.assertEqual(c.split("\n")[-2:], ["影片來自 YouTube", "想更改或停止通知，對我說「AI4All 通知設定」"])
+        self.assertEqual(c.split("\n")[-1], self.end())
         self.assertIn("【AI 教學應用】新片 A & B\nhttps://youtu.be/vidNEW00001", c)
 
     def test_picture_is_two_by_two_with_the_new_video_first(self):
@@ -440,7 +440,7 @@ class Weekly(Case):
     def test_news_when_the_user_asks(self):
         self.turn_on(install="hk-drama")
         c = json.loads(self.run_it("news"))["caption"]
-        self.assertEqual(c.split("\n")[:3], ["**AI4All 新片**", "【AI 教學應用】新片 A & B | [觀看](https://youtu.be/vidNEW00001)", "舊片 | [觀看](https://youtu.be/vidOLD00001)"])
+        self.assertEqual(c.split("\n")[:3], ["**AI4All 新片**", "[【AI 教學應用】新片 A & B](https://youtu.be/vidNEW00001)", "[舊片](https://youtu.be/vidOLD00001)"])
         self.assertIn("**未安裝的技能**\n節日賀卡：寄賀卡。", c)
 
 
