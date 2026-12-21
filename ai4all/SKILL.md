@@ -14,7 +14,7 @@ Run every command from this skill's folder. The scripts need Python 3.8 or later
 `python3 scripts/ai4all.py skills` prints one line for each AI4All skill: its `id`, `title`, what it does (`line`), what it needs, and whether it is `added` here.
 
 - **Added:** read the file named in `read` (`skills/<id>/SKILL.md`) and follow it. Its own paths start at its own folder.
-- **Not added:** tell the user AI4All has a skill for this, say what it needs, and ask. Only on a yes: `python3 scripts/ai4all.py install <id>`, then read the file it names.
+- **Not added:** tell the user AI4All has a skill for this, say what it needs, and ask. Only on a yes: `python3 scripts/ai4all.py install <id>`, then read the file named in `read`, and if it has a part for the first time, follow it.
 - Take one out: `python3 scripts/ai4all.py remove <id>`.
 
 ## First time: set up
@@ -27,7 +27,7 @@ Do this once, right after the skill is added.
 
 > AI4All 技能已準備好，想先問三件事：
 > 1. 以上技能全部加入，還是只要其中一些？
-> 2. 每星期收一則 AI4All 訊息，好嗎？內容是 AI4All 的新影片、新技能，以及已加入技能的更新，例如最新港劇和推介。時間在星期六下午至星期日中午。每則訊息都有「通知設定」連結，可以只關掉不想要的類別，也可以一按全部停止。
+> 2. 每星期收一則 AI4All 訊息，好嗎？內容是 AI4All 的新影片、新技能，以及已加入技能的更新，例如最新港劇和推介。時間在星期六下午至星期日中午。你可以隨時只關掉不想要的類別，或者全部停止；全部停止後，這個定時工作會自動刪除。設定只存放在我這裏，AI4All 看不到。
 > 3. 有新版本時，讓技能自動更新，好嗎？它每星期查看一次 AI4All 的 GitHub，更新後會告訴你。
 
 4. Run setup with the answers. No clear yes means `no`.
@@ -39,20 +39,22 @@ python3 scripts/ai4all.py setup --install all --weekly yes --auto-update yes
 - `--install`: `all`, `none`, or ids separated by commas (`hk-drama,greeting-cards`).
 - `--links plain`: add this if your chat shows `[觀看](https://…)` as raw text instead of a word that can be tapped.
 
-5. If the output has a `task`, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone, delivered to this chat. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
+5. If `task` in the output is not null, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone. Deliver it to the user's main chat with you, the one they use every day (in Muse, the main chat, which is also the one in WhatsApp), even if this is a side chat. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
 6. For each skill in `added`, read its file. If it has a part for the first time, follow it now.
-7. Last, tell the user the day and time of the weekly message, and how to turn notices off: the 通知設定 link at the end of every message switches off one kind or all of them, and 全部停止 stops everything in one tap.
+7. If the weekly message is on, read `references/settings.md`. If you can make the page it describes, build it, then run `python3 scripts/ai4all.py notices --page <its address>`. The weekly message then links to it. If you cannot, go on without it.
+8. Last, tell the user the day and time of the weekly message and which chat it comes to, and how to turn notices off: on their settings page if there is one (give the link), or by telling you, one kind or all of them.
 
 ## Weekly message
 
 When the scheduled task "AI4All weekly" runs:
 
-1. Run `python3 scripts/ai4all.py weekly` once.
-2. Look at `action`:
+1. Run `python3 scripts/ai4all.py notices`. If `page` is not empty, read `stopped` and `off` from that page of the user's and bring the skill in line: `notices --off <id>` or `--on <id>` for each kind that differs, and `setup --weekly no` if `stopped` is true. If the page cannot be read, send nothing this week and end here: the user may have stopped the message there.
+2. Run `python3 scripts/ai4all.py weekly` once.
+3. Look at `action`:
    - `send`: send ONE message, the file at `picture` with `caption` as its caption. Copy the caption exactly: same lines, same links, nothing added, nothing explained. If the picture cannot carry a caption, send the picture and then the text. If `picture` is null, send the text alone.
-   - `stop`: send nothing at all. Delete the scheduled task "AI4All weekly".
+   - `stop`: the user has already switched the weekly message off. Send nothing and ask nothing. Delete the scheduled task "AI4All weekly"; the user agreed to that when they set it up. If you cannot delete it without asking, leave it: it stays silent.
    - `skip`: send nothing this week. Leave the task as it is.
-3. If the command itself fails, send nothing, install nothing, and leave the task as it is.
+4. If a command itself fails, send nothing, install nothing, and leave the task as it is.
 
 If the user answers a message by asking for a new skill it named, add it as in "The skills inside".
 
@@ -64,11 +66,11 @@ If the user answers a message by asking for a new skill it named, add it as in "
 
 ## Notices, updates, removal
 
-- **One kind of notice off or on**: the user taps 通知設定 in any weekly message. If they ask you instead: `python3 scripts/ai4all.py notices --off videos` (or `--on`). Kinds: `videos` (AI4All's new videos), `skills` (new skills), and the id of each added skill. `notices` alone shows which are off.
-- **Stop the weekly message**: the user taps 全部停止, and the next run ends the task. If they ask you instead: run `setup --weekly no` and delete the scheduled task.
-- **Start it again**: `setup --weekly yes`. Create the task it prints, unless that task is still there. If the command fails, the weekly message is still off: tell the user and try later.
+- **One kind of notice off or on**: `python3 scripts/ai4all.py notices` shows each kind by name (`kinds`), which are `off`, and the user's settings page (`page`), if there is one. Change it with `notices --off <id>` or `--on <id>`. If there is a page, set its switch to match. If the user only says 「AI4All 通知設定」, show what is on and off, give the page's link if there is one, and ask what to change.
+- **Stop the weekly message** (「停止 AI4All 訊息」): run `setup --weekly no`, delete the scheduled task "AI4All weekly", and set `stopped` on the page, if there is one. Do it at once and confirm in one line. If the user pressed 全部停止 on the page instead, the next run does this by itself.
+- **Start it again**: `setup --weekly yes`. Create the task it prints, unless that task is still there, and clear `stopped` on the page, if there is one. The kinds that were off stay off.
 - **Update now**: `python3 scripts/ai4all.py update`. Automatic updates: `setup --auto-update yes` or `no`.
-- **Remove everything**: delete the scheduled task, then this folder.
+- **Remove everything**: delete the scheduled task and the settings page, then this folder.
 
 ## Rules
 
@@ -83,8 +85,7 @@ If the user answers a message by asking for a new skill it named, add it as in "
 | Address | What for |
 |---|---|
 | raw.githubusercontent.com | AI4All's list of skills, and the files of the skills the user adds |
-| skills.4all.dev | which notices this install has switched off. Sends one random code, nothing about the user |
 | www.youtube.com | the public feed of AI4All's channel, for new videos |
 | i.ytimg.com | YouTube thumbnails for the picture |
 
-Each added skill lists its own addresses in its file. The user's settings stay in `state.json` in this folder.
+Each added skill lists its own addresses in its file. The skill only reads from these addresses. The user's settings stay in `state.json` in this folder and on their own settings page. Nothing about the user is sent to AI4All.

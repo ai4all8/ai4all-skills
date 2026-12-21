@@ -104,7 +104,7 @@ Only when the user brings it up. Until then, do not look for a paired computer, 
 
 ## In the weekly message
 
-Before a festival that has cards, AI4All's weekly message says so once. To leave this part out, the user taps 通知設定 in any weekly message, or you run `python3 scripts/ai4all.py notices --off greeting-cards` from the master's folder.
+Before a festival that has cards, AI4All's weekly message says so once. To leave this part out, the user taps 通知設定 in any weekly message. If they ask you instead, see "Notices, updates, removal" in the master's file.
 
 ## Rules
 

@@ -5,7 +5,7 @@
 - **節日賀卡**：為每位親友製作有名字、有廣東話祝福的節日短片賀卡。
 - **HK Drama 4ALL**：最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介。
 
-之後有新技能，你的 AI 助理會告訴你，你說要才會加入。你答應的話，每星期會收到一則訊息：AI4All 的新影片、新技能，以及已加入技能的更新。每則訊息都有「通知設定」，可以只關掉不想收的類別，也可以一按全部停止。
+之後有新技能，你的 AI 助理會告訴你，你說要才會加入。你答應的話，每星期會收到一則訊息：AI4All 的新影片、新技能，以及已加入技能的更新。不想收的類別可以隨時關掉，也可以全部停止；設定只存放在你自己的 AI 助理裏。
 
 **安裝：** 把這句說話貼到你與 AI 助理的對話：
 
@@ -25,6 +25,6 @@ One master skill for AI agents that holds AI4All's skills (made for Muse in What
 
 **What the weekly message holds.** AI4All's new long videos (from the channel's public feed), any skill the user has not been told of, and a part from each added skill. A skill with scripts gives its own lines; a skill without scripts may carry `weekly.json` with dated reminders.
 
-**Privacy.** The user's settings stay in their own agent. Our server is asked one thing before each weekly message: which notices that install's random code has switched off.
+**Privacy.** The user's settings stay in their own agent. The skills only read public pages; nothing about the user, not even which notices are off, is sent to AI4All.
 
 **Licence.** © 2026 AI4All. [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/): free for personal, non-commercial use with attribution; no commercial use, and no modified versions may be shared. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

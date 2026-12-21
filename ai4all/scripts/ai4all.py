@@ -6,13 +6,12 @@
   skills      every AI4All skill, added here or not
   install     add one skill            remove     take one skill out
   news        AI4All's newest videos and the skills not added yet, when the user asks
-  notices     switch one kind of notice off or on, or show which are off
+  notices     show which kinds of notice are off, or switch one off or on
   update      look at AI4All's list now and take what is newer
   selfcheck   checks this folder's own files; no network
   connect     opens each address the skill uses, so that any permission is asked for now
 
-Python 3.8+, standard library only. Nothing about the user leaves this computer. The notice service sees one
-random code.
+Python 3.8+, standard library only. The scripts only read from the web. The user's choices stay in state.json here.
 """
 import argparse
 import datetime
@@ -31,7 +30,6 @@ import update
 from common import head, link, show
 
 ROOT = common.ROOT
-SERVICE = "https://skills.4all.dev"
 CHANNEL = "https://www.youtube.com/@AI4All-edu"
 # The channel's long videos, newest first, without Shorts. A public feed: no key, no account.
 FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFzVyHw2_5S9TyhTVhhjnnKw"
@@ -46,7 +44,7 @@ TASK = "AI4All weekly"
 
 
 def new_state():
-    return {"weekly": False, "auto_update": False, "links": "words", "code": "", "slot": None, "installed": {},
+    return {"weekly": False, "auto_update": False, "links": "words", "off": [], "page": "", "slot": None, "installed": {},
             "announced": [], "checked": 0, "told": 0, "notes": {}, "last": None, "videos_at": 0, "videos_seen": [],
             "reminded": []}
 
@@ -119,17 +117,10 @@ def rows(cat, state):
 
 # ---- the weekly message ----
 
-def new_code():
-    return "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(20))
-
-
-def press(code, **change):
-    """Tell the notice service one change: stop=0 or 1 for everything, or kind=… with off=0 or 1."""
-    body = "&".join("%s=%s" % (k, v) for k, v in change.items()).encode()
-    answer = json.loads(common.get("%s/s/%s" % (SERVICE, code), data=body, limit=2000))
-    if not isinstance(answer.get("stopped"), bool) or not isinstance(answer.get("off"), list):
-        raise ValueError("the notice service did not confirm")
-    return answer
+def kinds(state):
+    """The kinds of notice this user can switch: id and name."""
+    titles = {s["id"]: s["title"] for s in (update.held() or {"skills": []})["skills"]}
+    return {"videos": "AI4All 新片", "skills": "新技能", **{k: titles.get(k, k) for k in sorted(state["installed"])}}
 
 
 def draw_slot():
@@ -225,25 +216,13 @@ def section(s, state, style):
 
 
 def cmd_weekly(_args):
-    stop = "Send the user nothing. Delete the scheduled task \"%s\"." % TASK
-    skip = "Send the user nothing this week. Leave the scheduled task as it is."
+    """Facts only, here and in every command. What to do about them is in SKILL.md and in the task the user agreed to:
+    a careful agent refuses an order that comes out of a command, and asks the user instead."""
     state = common.load_state()
     if not state or not state.get("weekly"):
-        return show(action="stop", do=stop, why="the weekly message is not switched on")
+        return show(action="stop", why="the weekly message is not switched on")
     state = {**new_state(), **state}
-    try:
-        answer = json.loads(common.get("%s/api/status/%s" % (SERVICE, state["code"]), limit=2000))
-        stopped, off = answer["stopped"], answer.get("off", [])
-        if not isinstance(stopped, bool) or not isinstance(off, list):
-            raise ValueError("unexpected answer")
-    except Exception as e:
-        # Not knowing whether the user has stopped is treated as stopped, for this week only.
-        return show(action="skip", do=skip, why="the notice service did not answer: %s" % e)
-    if stopped:
-        state["weekly"] = False
-        common.save_state(state)
-        return show(action="stop", do=stop, why="the user pressed the stop link")
-
+    off = state["off"]
     now = int(time.time())
     last = state.get("last")
     if last and 0 <= now - last["at"] < SAME_RUN:
@@ -271,14 +250,13 @@ def cmd_weekly(_args):
         state["announced"] += [s["id"] for s in fresh[:NEW_SKILLS]]
     if not blocks:
         common.save_state(state)
-        return show(action="skip", do=skip, why="nothing new this week")
+        return show(action="skip", why="nothing new this week")
 
     text = "\n\n".join("\n".join(b) for b in blocks).split("\n") + [""]
     if state["notes"].get("master"):
         text.append(state["notes"].pop("master"))
-    page = "%s/s/%s" % (SERVICE, state["code"])
     end = ["影片來自 YouTube"] if pictures else []
-    end += [link("通知設定", page, style), link("全部停止", page + "/stop", style)]
+    end += [link("通知設定", state["page"], style), "想停止，對我說「停止 AI4All 訊息」"] if state["page"] else ["想更改或停止通知，對我說「AI4All 通知設定」"]
     text.append("\n".join(end) if style == "plain" else " · ".join(end))
     count = 4 if len(pictures) >= 4 else 2 if len(pictures) >= 2 else len(pictures)
     state["last"] = {"at": now, "picture": common.picture(pictures[:count], os.path.join(ROOT, "weekly.jpg")), "caption": "\n".join(text)}
@@ -294,10 +272,6 @@ def cmd_setup(args):
     if args.auto_update:
         state["auto_update"] = args.auto_update == "yes"
     if args.weekly == "yes":
-        if state["code"]:                         # on again: the same code, so the links in every old message still work
-            press(state["code"], stop=0)
-        else:
-            state["code"] = new_code()
         state["weekly"], state["slot"] = True, state["slot"] or draw_slot()
     elif args.weekly == "no":
         state["weekly"] = False
@@ -312,10 +286,9 @@ def cmd_setup(args):
     out["skills"] = sorted(state["installed"])
     if state["weekly"]:
         out["task"] = {**state["slot"], "name": TASK, "repeat": "weekly, in the user's own time zone",
-                       "prompt": "Weekly message of the ai4all skill: in that skill's folder follow \"Weekly message\" in SKILL.md, exactly."}
-        out["notices"] = "%s/s/%s" % (SERVICE, state["code"])
+                       "prompt": "Weekly message of the ai4all skill: in that skill's folder follow \"Weekly message\" in SKILL.md, exactly. Once the user has switched the message off, this task sends nothing, asks nothing and deletes itself."}
     else:
-        out["task"] = "none: if a scheduled task named \"%s\" exists, delete it" % TASK
+        out["task"] = None
     show(**out)
 
 
@@ -340,7 +313,7 @@ def cmd_install(args):
     out = install(cat, state, args.id)
     state["announced"] = sorted(set(state["announced"]) | {args.id})
     common.save_state(state)
-    show(**out, next="Read that file now. If it has a part for the first time, follow it.")
+    show(**out)
 
 
 def cmd_remove(args):
@@ -349,6 +322,7 @@ def cmd_remove(args):
         raise SystemExit("%r is not one of the skills added here" % args.id)
     shutil.rmtree(os.path.join(ROOT, "skills", args.id), ignore_errors=True)
     del state["installed"][args.id]
+    state["off"] = [k for k in state["off"] if k != args.id]
     common.save_state(state)
     show(removed=args.id, skills=sorted(state["installed"]))
 
@@ -365,18 +339,19 @@ def cmd_news(_args):
 
 
 def cmd_notices(args):
-    state = common.load_state()
-    if not state or not state.get("code"):
-        raise SystemExit("The weekly message has never been switched on, so there are no notices to change.")
-    answer = None
-    for kind, value in [(k, 1) for k in args.off or []] + [(k, 0) for k in args.on or []]:
-        if not update.ID.fullmatch(kind):
-            raise SystemExit("not a kind of notice: %r" % kind)
-        answer = press(state["code"], kind=kind, off=value)
-    if answer is None:
-        answer = json.loads(common.get("%s/api/status/%s" % (SERVICE, state["code"]), limit=2000))
-    show(weekly=state["weekly"], stopped=answer["stopped"], off=answer.get("off", []), kinds=["videos", "skills"] + sorted(state.get("installed", {})),
-         page="%s/s/%s" % (SERVICE, state["code"]))
+    state = {**new_state(), **(common.load_state() or {})}
+    names = kinds(state)
+    for k in args.off + args.on:
+        if k not in names:
+            raise SystemExit("not a kind of notice: %r. Kinds: %s" % (k, ", ".join(names)))
+    if args.page and args.page != "none" and not re.fullmatch(r"https://[^\s()\[\]<>\"]{4,300}", args.page):
+        raise SystemExit("not a page address: %r" % args.page)
+    if args.page:
+        state["page"] = "" if args.page == "none" else args.page
+    state["off"] = [k for k in names if k in args.off or (k in state["off"] and k not in args.on)]
+    if args.off or args.on or args.page:
+        common.save_state(state)
+    show(weekly=state["weekly"], off=state["off"], kinds=names, page=state["page"])
 
 
 def cmd_update(_args):
@@ -391,7 +366,7 @@ def cmd_update(_args):
 def cmd_connect(_args):
     """A scheduled run cannot ask the user to allow a site, so every site is opened once at install."""
     out = {}
-    for url in (SERVICE + "/api/status/" + "2" * 20, update.REPO + "/main/catalog.json", FEED, "https://i.ytimg.com/vi/KkdWkEVINME/mqdefault.jpg"):
+    for url in (update.REPO + "/main/catalog.json", FEED, "https://i.ytimg.com/vi/KkdWkEVINME/mqdefault.jpg"):
         try:
             common.get(url, tries=1)
             out[url.split("/")[2]] = "ok"
@@ -433,8 +408,9 @@ def main():
         s.set_defaults(run=run)
     sub.add_parser("news").set_defaults(run=cmd_news)
     s = sub.add_parser("notices")
-    s.add_argument("--off", action="append")
-    s.add_argument("--on", action="append")
+    s.add_argument("--off", action="append", default=[])
+    s.add_argument("--on", action="append", default=[])
+    s.add_argument("--page", help="the address of the user's own settings page, or none")
     s.set_defaults(run=cmd_notices)
     sub.add_parser("update").set_defaults(run=cmd_update)
     sub.add_parser("connect").set_defaults(run=cmd_connect)

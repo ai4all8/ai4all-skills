@@ -17,12 +17,12 @@ def version(root=ROOT):
         return f.read().strip()
 
 
-def get(url, tries=3, limit=5_000_000, data=None):
-    """The body of a GET, or of a POST when there is data. Tried up to three times. Our own sites refuse
+def get(url, tries=3, limit=5_000_000):
+    """The body of a GET, the only kind of request the skills make. Tried up to three times. Our own sites refuse
     Python's default client name, so the skill gives its own."""
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, data=data, headers={"User-Agent": "ai4all-skill/" + version(), "Accept": "application/json, */*"})
+            req = urllib.request.Request(url, headers={"User-Agent": "ai4all-skill/" + version(), "Accept": "application/json, */*"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 body = r.read(limit + 1)
             if len(body) > limit:

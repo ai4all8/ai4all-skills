@@ -1,6 +1,6 @@
 """Runs a copy of the AI4All master skill against made-up servers on this computer:
     python3 -m unittest discover tests
-The repository, the drama list, the video feed and the notice service here are invented, so nothing is fetched
+The repository, the drama list and the video feed here are invented, so nothing is fetched
 from the internet and no video data is stored in the repository."""
 import collections
 import datetime
@@ -61,7 +61,7 @@ def day(offset):
 
 
 class Web(http.server.BaseHTTPRequestHandler):
-    routes, hits, notices, service_up = {}, collections.Counter(), {}, True
+    routes, hits, sent = {}, collections.Counter(), 0
 
     def answer(self, body):
         self.send_response(200 if body is not None else 404)
@@ -72,22 +72,11 @@ class Web(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         Web.hits[self.path] += 1
         body = Web.routes.get(self.path)
-        if body is None and self.path.startswith("/service/api/status/"):       # the notice service
-            if not Web.service_up:
-                return self.send_error(503)
-            body = json.dumps(Web.notices.get(self.path.rsplit("/", 1)[1], {"stopped": False, "off": []})).encode()
         self.answer(body)
 
-    def do_POST(self):                 # the notice service: /service/s/<code>
-        if not Web.service_up:
-            return self.send_error(503)
-        said = dict(x.split("=") for x in self.rfile.read(int(self.headers["Content-Length"])).decode().split("&"))
-        n = Web.notices.setdefault(self.path.rsplit("/", 1)[1], {"stopped": False, "off": []})
-        if "stop" in said:
-            n["stopped"] = said["stop"] == "1"
-        else:
-            n["off"] = sorted(set(n["off"]) - {said["kind"]} | ({said["kind"]} if said["off"] == "1" else set()))
-        self.answer(json.dumps(n).encode())
+    def do_POST(self):                 # the skills only read: nothing is ever sent
+        Web.sent += 1
+        self.answer(None)
 
     def log_message(self, *_):
         pass
@@ -110,7 +99,7 @@ class Case(unittest.TestCase):
         if not name.endswith(".py"):
             return data
         s = data.decode()
-        for real, test in (("https://www.youtube.com/feeds/videos.xml?playlist_id=UULFzVyHw2_5S9TyhTVhhjnnKw", "/feed"), ("https://skills.4all.dev", "/service"),
+        for real, test in (("https://www.youtube.com/feeds/videos.xml?playlist_id=UULFzVyHw2_5S9TyhTVhhjnnKw", "/feed"),
                            ("https://raw.githubusercontent.com/ai4all8/ai4all-skills", "/repo"), ("https://i.ytimg.com", "/yt"),
                            ("https://hk-drama.4all.dev", "/site")):
             s = s.replace(real, self.base + test)
@@ -131,7 +120,8 @@ class Case(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
         self.root = os.path.join(self.tmp, "ai4all")
-        Web.routes, Web.hits, Web.notices, Web.service_up = {}, collections.Counter(), {}, True
+        Web.routes, Web.hits, Web.sent = {}, collections.Counter(), 0
+        self.addCleanup(lambda: self.assertEqual(Web.sent, 0))
         reminders = [{"id": "soon", "on": day(10), "days": 21, "needs": "templates/images/xmas", "text": "聖誕節快到了。"},
                      {"id": "far", "on": day(60), "days": 21, "text": "太早了。"}, {"id": "past", "on": day(-1), "text": "過了。"},
                      {"id": "none-yet", "on": day(5), "needs": "templates/images/lunar", "text": "未有模板。"}]
@@ -250,15 +240,18 @@ class Case(unittest.TestCase):
         return "%s | [觀看](https://youtu.be/%s) | [劇集頁](%s/site/drama/%s/%s)" % (name, vid, self.base, drama, vid)
 
     def end(self, youtube=True):
-        page = "%s/service/s/%s" % (self.base, self.state()["code"])
-        return ("影片來自 YouTube · " if youtube else "") + "[通知設定](%s) · [全部停止](%s/stop)" % (page, page)
+        return ("影片來自 YouTube · " if youtube else "") + "想更改或停止通知，對我說「AI4All 通知設定」"
+
+    def notices(self, *args, **kw):
+        out = self.run_it("notices", *args, **kw)
+        return out if kw else json.loads(out)
 
 
 class Setup(Case):
     def test_nothing_is_sent_or_added_before_the_user_says_yes(self):
         self.assertEqual(self.weekly()["action"], "stop")
         out = json.loads(self.run_it("setup", "--links", "plain"))
-        self.assertIn("none", out["task"])
+        self.assertIsNone(out["task"])
         self.assertEqual((out["skills"], self.has("skills")), ([], False))
         self.assertEqual(self.weekly()["action"], "stop")
 
@@ -268,8 +261,17 @@ class Setup(Case):
         self.assertEqual(out["added"][0]["needs"], "Instagram")
         self.assertEqual(self.read("skills/cards/templates/images/xmas/01.jpg"), "picture one")
         self.assertEqual(self.drama("selfcheck").strip(), "ok 1.0.0")
-        self.assertEqual((out["task"]["name"], out["notices"]), ("AI4All weekly", "%s/service/s/%s" % (self.base, self.state()["code"])))
+        self.assertEqual(out["task"]["name"], "AI4All weekly")
         self.assertEqual(self.state()["installed"], {"cards": "1.0.0", "hk-drama": "1.0.0"})
+
+    def test_the_scripts_give_facts_and_the_orders_are_in_the_task_and_the_skill(self):
+        # Muse refused to stop quietly when the script's own output told it to delete the task (21 Dec 2026).
+        out = self.turn_on()
+        self.assertIn("deletes itself", out["task"]["prompt"])
+        self.assertEqual(set(self.weekly()), {"action", "picture", "caption"})
+        self.assertEqual(set(json.loads(self.run_it("install", "cards"))), {"id", "title", "version", "read", "needs"})
+        self.run_it("setup", "--weekly", "no")
+        self.assertEqual(self.weekly(), {"action": "stop", "why": "the weekly message is not switched on"})
 
     def test_only_what_the_user_chose_is_added(self):
         out = self.turn_on(install="hk-drama")
@@ -298,7 +300,7 @@ class Setup(Case):
         before = self.state()
         self.run_it("setup", "--auto-update", "yes")
         after = self.state()
-        self.assertEqual({k: after[k] for k in ("slot", "code", "installed", "weekly")}, {k: before[k] for k in ("slot", "code", "installed", "weekly")})
+        self.assertEqual({k: after[k] for k in ("slot", "off", "installed", "weekly")}, {k: before[k] for k in ("slot", "off", "installed", "weekly")})
         self.assertTrue(after["auto_update"])
 
 
@@ -357,63 +359,54 @@ class Weekly(Case):
         self.a_week_later()
         self.assertIn("丙節快到了。", self.weekly()["caption"])
 
-    def test_stop_link_pressed(self):
+    def test_stopping_and_starting_again(self):
         self.turn_on()
-        Web.notices[self.state()["code"]] = {"stopped": True, "off": []}
+        slot = self.state()["slot"]
+        self.notices("--off", "videos")
+        self.run_it("setup", "--weekly", "no")
         Web.hits.clear()
-        out = self.weekly()
-        self.assertEqual(out["action"], "stop")
-        self.assertNotIn("caption", out)
-        self.assertEqual(Web.hits["/site/api/catalog"] + Web.hits["/feed"], 0)
-        self.assertFalse(self.state()["weekly"])
-        Web.notices.clear()                                   # switched on again on the page after the task has gone
         self.assertEqual(self.weekly()["action"], "stop")
-
-    def test_starting_again_works_and_old_links_still_do(self):
-        self.turn_on()
-        code, slot = self.state()["code"], self.state()["slot"]
-        Web.notices[code] = {"stopped": True, "off": ["videos"]}
-        self.assertEqual(self.weekly()["action"], "stop")
-        self.run_it("setup", "--weekly", "yes")
-        self.assertEqual((self.state()["code"], self.state()["slot"]), (code, slot))
+        self.assertEqual(sum(Web.hits.values()), 0)           # nothing is even read
+        out = json.loads(self.run_it("setup", "--weekly", "yes"))
+        self.assertEqual((out["task"]["time"], self.state()["slot"]), (slot["time"], slot))
         out = self.weekly()
         self.assertEqual(out["action"], "send")
         self.assertNotIn("AI4All 新片", out["caption"])        # the kind switched off earlier stays off
-        Web.service_up = False                                # service down: say so, and stay off
-        self.run_it("setup", "--weekly", "no")
-        self.run_it("setup", "--weekly", "yes", ok=False)
-        self.assertFalse(self.state()["weekly"])
 
     def test_each_kind_of_notice_can_be_switched_off(self):
         self.turn_on()
-        code = self.state()["code"]
-        out = json.loads(self.run_it("notices", "--off", "videos"))
-        self.assertEqual((out["off"], out["kinds"]), (["videos"], ["videos", "skills", "cards", "hk-drama"]))
+        out = self.notices("--off", "videos")
+        self.assertEqual((out["off"], out["page"]), (["videos"], ""))
+        self.assertEqual(out["kinds"], {"videos": "AI4All 新片", "skills": "新技能", "cards": "節日賀卡", "hk-drama": "HK Drama 4ALL"})
         c = self.weekly()["caption"]
         self.assertNotIn("AI4All 新片", c)
         self.assertIn("最新更新", c)
-        Web.notices[code] = {"stopped": False, "off": ["hk-drama", "cards"]}
+        self.assertEqual(self.notices("--on", "videos", "--off", "hk-drama", "--off", "cards")["off"], ["cards", "hk-drama"])
         self.edit_state(last=None)
         Web.hits.clear()
         c = self.weekly()["caption"]
         self.assertEqual(Web.hits["/site/api/catalog"], 0)    # a part that is off is not even read
         self.assertEqual(c.split("\n")[0], "**AI4All 新片**")
         self.assertNotIn("最新更新", c)
-        Web.notices[code] = {"stopped": False, "off": ["hk-drama", "cards", "videos", "skills"]}
+        self.notices("--off", "videos", "--off", "skills")
         self.edit_state(last=None)
         self.assertEqual(self.weekly()["action"], "skip")     # everything off, task kept: the user can switch one back on
-        self.assertEqual(json.loads(self.run_it("notices", "--on", "videos"))["off"], ["cards", "hk-drama", "skills"])
+        self.assertIn("not a kind of notice", self.notices("--off", "weather", ok=False) + self.err)
+        self.run_it("remove", "cards")
+        self.assertEqual(self.notices()["off"], ["videos", "skills", "hk-drama"])   # added again later, it starts switched on
 
-    def test_no_message_when_the_notice_service_is_down_and_no_part_for_a_list_that_is(self):
+    def test_the_message_links_to_the_users_own_settings_page(self):
         self.turn_on()
-        path = "/service/api/status/" + self.state()["code"]
-        for bad in (b"<html>", b'{"stopped": "no"}', b"{}", b'{"stopped": false, "off": "x"}'):
-            Web.routes[path] = bad
-            self.assertEqual(self.weekly()["action"], "skip", bad)
-        del Web.routes[path]
-        Web.service_up = False
-        self.assertEqual(self.weekly()["action"], "skip")
-        Web.service_up = True
+        page = "https://muse.example/space/abc?x=1"
+        self.assertEqual(self.notices("--page", page)["page"], page)
+        self.assertEqual(self.weekly()["caption"].split("\n")[-1], "影片來自 YouTube · [通知設定](%s) · 想停止，對我說「停止 AI4All 訊息」" % page)
+        for bad in ("http://x.example/a", "https://x.example/a) [b](c", "javascript:alert(1)"):
+            self.notices("--page", bad, ok=False)
+        self.assertEqual(self.notices()["page"], page)
+        self.assertEqual(self.notices("--page", "none")["page"], "")
+
+    def test_a_list_that_is_down_leaves_out_its_part_only(self):
+        self.turn_on()
         del Web.routes["/site/api/catalog"], Web.routes["/feed"]
         c = self.weekly()["caption"]                          # the reminder still goes; the parts that failed are left out
         self.assertEqual(c.split("\n"), ["**節日賀卡**", "聖誕節快到了。", "", self.end(youtube=False)])
@@ -423,8 +416,7 @@ class Weekly(Case):
         self.turn_on("--links", "plain")
         c = self.weekly()["caption"]
         self.assertNotRegex(c, r"\]\(|\*\*")
-        page = "%s/service/s/%s" % (self.base, self.state()["code"])
-        self.assertEqual(c.split("\n")[-3:], ["影片來自 YouTube", "通知設定：" + page, "全部停止：%s/stop" % page])
+        self.assertEqual(c.split("\n")[-2:], ["影片來自 YouTube", "想更改或停止通知，對我說「AI4All 通知設定」"])
         self.assertIn("【AI 教學應用】新片 A & B\nhttps://youtu.be/vidNEW00001", c)
 
     def test_picture_is_two_by_two_with_the_new_video_first(self):
@@ -473,7 +465,7 @@ class NewThings(Case):
         self.turn_on()
         self.weekly()
         self.publish(**self.COOKING)
-        Web.notices[self.state()["code"]] = {"stopped": False, "off": ["skills"]}
+        self.notices("--off", "skills")
         self.a_week_later()
         self.assertNotIn("新技能", self.weekly()["caption"])
         self.assertNotIn("cooking", self.state()["announced"])    # still news when the user switches the notice back on
@@ -498,14 +490,14 @@ class NewThings(Case):
 
     def test_the_master_updates_itself_and_says_so_once(self):
         self.turn_on("--auto-update", "yes")
-        code = self.state()["code"]
+        code = self.state()["slot"]
         self.publish(versions={"master": "1.9.0"}, notes={"master": "加入新功能"},
                      change={"master": {"scripts/ai4all.py": self.repo["master"]["scripts/ai4all.py"].replace("\"AI4All 新片\"".encode(), "\"AI4All 新片（新版）\"".encode())}})
         self.edit_state(checked=0)
         lines = self.weekly()["caption"].split("\n")
         self.assertEqual(lines[0], "**AI4All 新片（新版）**")   # the new version wrote this very message
         self.assertEqual(lines[-2], "AI4All 技能已由 1.0.0 更新至 1.9.0：加入新功能")
-        self.assertEqual((self.read("VERSION").strip(), self.state()["code"], sorted(self.state()["installed"])), ("1.9.0", code, ["cards", "hk-drama"]))
+        self.assertEqual((self.read("VERSION").strip(), self.state()["slot"], sorted(self.state()["installed"])), ("1.9.0", code, ["cards", "hk-drama"]))
         self.a_week_later()
         self.assertNotIn("更新至", self.weekly()["caption"])
 

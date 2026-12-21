@@ -1,28 +1,32 @@
 {
- "release": 3,
+ "release": 4,
  "master": {
-  "version": "1.0.1",
-  "note": "修正節日提示：日期相近的節日不會再漏掉",
+  "version": "1.0.2",
+  "note": "通知設定改為只存放在你的 AI 助理；停止後不會再問你",
   "files": {
    "SKILL.md": {
-    "sha256": "2fae3b8e7c8b8b520b3dcbdee96f9e5629ec098b7aba1a91bc4c4572d80a2378",
-    "size": 6679
+    "sha256": "5fa0c0435e12eaef5909863b61f8690893b79a65b7425fd722e6c938bd2dbe7d",
+    "size": 7995
    },
    "VERSION": {
-    "sha256": "44e161e4495cac2cf7858043e9e6418e9579f0ddcfae826f9a372622968ce066",
+    "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
     "size": 6
    },
    "skill.yaml": {
     "sha256": "fa8644856f661d3ea8ec68974d8bcf4ca6a04f035e3ca63db54a3d5289d356ed",
     "size": 306
    },
+   "references/settings.md": {
+    "sha256": "7131677fe6a5c5bd2a609ec5d2afe6f87bed69a71a7341a7c15f3d42145756db",
+    "size": 1914
+   },
    "scripts/ai4all.py": {
-    "sha256": "b64b6eb3fc7e4fe703ea17208c3de1c5cf1e43245f406df05ea123a1067f8209",
-    "size": 20923
+    "sha256": "45f280ad346efb470394bfce1901fd0b7aef31dd04d7f8362880672c78faba4a",
+    "size": 19845
    },
    "scripts/common.py": {
-    "sha256": "a70b91b1d4fd0d5c8d58021b7314313ee1831fa19c354b49e3c2a5fab062b80e",
-    "size": 3455
+    "sha256": "c634b40bce76f1c04b9f674a3543732fd522fd01e7c0ea250e74788640fc6550",
+    "size": 3442
    },
    "scripts/update.py": {
     "sha256": "acf1d6cf2acd2e578685ed144f99def946f893458f8c637140196e459172e77e",
@@ -33,8 +37,8 @@
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.2.0",
-   "note": "新增「自己加名」名單，不用連接 Instagram 也可製作賀卡；寄出前先看過影片",
+   "version": "1.2.1",
+   "note": "更新了更改通知的說明",
    "title": "節日賀卡",
    "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式。",
    "needs": "只需要可以生成有聲影片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
@@ -42,11 +46,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "940445433aeff647af8cea7c5a9c39ecb82422844fb46c9a2ef04ad761cd8227",
-     "size": 10443
+     "sha256": "07dd5c593c8141179bbc355700a0b95fa33885d8e267a97e1d30b9724508102b",
+     "size": 10428
     },
     "VERSION": {
-     "sha256": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d",
+     "sha256": "6cf4e084b47f33c9b02ef79279d157833868f8f70514169a768be353ee328fea",
      "size": 6
     },
     "about.json": {
@@ -237,8 +241,8 @@
   },
   {
    "id": "hk-drama",
-   "version": "1.0.0",
-   "note": "",
+   "version": "1.0.1",
+   "note": "更新了更改通知的說明",
    "title": "HK Drama 4ALL",
    "line": "最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介，附 YouTube 連結。",
    "needs": "",
@@ -246,11 +250,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "8053bd7c5ba32113069ecca8aab8adf6082fa7a9a98b841fef7c21880809ff5f",
-     "size": 3659
+     "sha256": "643a5a6d4f2a4150807fd8b1a638e3d1f05cd58d8d910d240e79ecb0156e7abc",
+     "size": 3675
     },
     "VERSION": {
-     "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
+     "sha256": "44e161e4495cac2cf7858043e9e6418e9579f0ddcfae826f9a372622968ce066",
      "size": 6
     },
     "about.json": {

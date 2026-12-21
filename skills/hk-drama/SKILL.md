@@ -39,7 +39,7 @@ Say only what the output says. The list has titles, dates and one line on each d
 
 ## In the weekly message
 
-AI4All's weekly message carries this skill's part: three newest episodes and two recommendations. The master skill makes and sends it. To leave only this part out, the user taps 通知設定 in any weekly message, or you run `python3 scripts/ai4all.py notices --off hk-drama`.
+AI4All's weekly message carries this skill's part: three newest episodes and two recommendations. The master skill makes and sends it. To leave only this part out, the user taps 通知設定 in any weekly message. If they ask you instead, see "Notices, updates, removal" in the master's file.
 
 ## Rules
 
