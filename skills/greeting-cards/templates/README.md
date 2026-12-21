@@ -29,6 +29,8 @@ Festival folders: `xmas` (Christmas), `new-year` (New Year), `lunar` (Lunar New 
 
 Cards are added and removed over time, and the AI4All master skill brings the changes. A card that is no longer in the index has been withdrawn.
 
+Cards the user makes are not kept here, because an update removes whatever is not on AI4All's list. They have a folder of their own and the same kind of prompt: see `references/custom-cards.md`, one folder up.
+
 ## Using a pair
 
 - **Picture:** the first frame of the video, aspect ratio 1:1.

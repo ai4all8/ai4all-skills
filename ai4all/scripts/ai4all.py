@@ -324,7 +324,8 @@ def cmd_remove(args):
     del state["installed"][args.id]
     state["off"] = [k for k in state["off"] if k != args.id]
     common.save_state(state)
-    show(removed=args.id, skills=sorted(state["installed"]))
+    mine = "%s/%s" % (update.MINE, args.id)       # what the user made with it stays, for when they add it again
+    show(removed=args.id, skills=sorted(state["installed"]), kept=mine if os.path.isdir(os.path.join(ROOT, mine)) else None)
 
 
 def cmd_news(_args):

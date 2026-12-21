@@ -585,6 +585,130 @@ class NewThings(Case):
         self.assertEqual(self.folder(), before)
 
 
+class OwnCards(Case):
+    """What the user made is theirs: my-files/ in the master's folder. No update, removal or reinstall may touch it."""
+
+    CARD = "my-files/greeting-cards/01-grandma-garden/"
+
+    def setUp(self):
+        super().setUp()
+        self.turn_on("--auto-update", "yes")
+        self.mine = {self.CARD + "picture.jpg": b"grandma's garden", self.CARD + "card.md": "id: my/01-grandma-garden\n祝你".encode(),
+                     self.CARD + "notes.json": b"{}", "my-files/VERSION": b"mine\n", "my-files/greeting-cards/02-dog/picture.PNG": b"dog"}
+        for path, data in self.mine.items():               # every kind of name a list could use, and one it could not
+            self.write(path, data)
+        os.makedirs(os.path.join(self.root, "my-files/greeting-cards/03-empty"))
+
+    def still_mine(self):
+        found, top = {}, os.path.join(self.root, "my-files")
+        for d, _, names in os.walk(top):
+            for n in names:
+                with open(os.path.join(d, n), "rb") as f:
+                    found[os.path.relpath(os.path.join(d, n), self.root)] = f.read()
+        self.assertEqual(found, self.mine)
+        self.assertTrue(self.has("my-files/greeting-cards/03-empty"))
+        self.assertFalse([x for x in os.listdir(self.root) if x in (".new", ".old")])
+
+    def take(self, **release):
+        self.publish(**release)
+        out = json.loads(self.run_it("update"))
+        self.assertTrue(out["updated"], self.err)
+        return out
+
+    def test_an_update_of_the_cards_leaves_them(self):
+        self.take(versions={"cards": "1.0.1"}, change={"cards": {"templates/images/xmas/01.jpg": b"redrawn", "templates/index.md": b"new list\n"}})
+        self.assertEqual(self.read("skills/cards/templates/images/xmas/01.jpg"), "redrawn")
+        self.still_mine()
+
+    def test_new_cards_with_the_same_name_and_a_new_festival_leave_them(self):
+        self.take(versions={"cards": "1.0.1"}, change={"cards": {"templates/images/xmas/01-grandma-garden.jpg": b"ours", "templates/images/lunar/01-grandma-garden.jpg": b"ours too",
+                                                                 "templates/prompts/lunar/01-grandma-garden.md": b"ours\n"}})
+        self.assertEqual(self.read("skills/cards/templates/images/lunar/01-grandma-garden.jpg"), "ours too")
+        self.still_mine()
+
+    def test_withdrawn_cards_leave_them(self):
+        self.take(versions={"cards": "1.0.1"}, change={"cards": {"templates/images/xmas/01.jpg": None}})
+        self.assertFalse(self.has("skills/cards/templates/images"))
+        self.still_mine()
+
+    def test_an_update_of_the_master_leaves_them(self):
+        self.take(versions={"master": "1.9.0"}, change={"master": {"SKILL.md": b"# new\n", "references/settings.md": None}})
+        self.assertEqual((self.read("SKILL.md"), self.has("references")), ("# new\n", False))
+        self.still_mine()
+
+    def test_the_weekly_run_that_updates_everything_leaves_them(self):
+        self.publish(versions={"master": "1.9.0", "cards": "1.0.1", "hk-drama": "1.0.1"},
+                     change={p: {"SKILL.md": b"# new\n"} for p in ("master", "cards", "hk-drama")})
+        self.edit_state(checked=0)
+        self.assertEqual(self.weekly()["action"], "send")
+        self.assertEqual([self.read(p + "SKILL.md") for p in ("", "skills/cards/", "skills/hk-drama/")], ["# new\n"] * 3)
+        self.still_mine()
+
+    def test_taking_the_skill_out_and_adding_it_again_leaves_them(self):
+        out = json.loads(self.run_it("remove", "cards"))
+        self.assertEqual(out["kept"], "my-files/cards" if self.has("my-files/cards") else None)
+        self.assertFalse(self.has("skills/cards"))
+        self.still_mine()
+        self.run_it("install", "cards")
+        self.assertTrue(self.has("skills/cards/SKILL.md"))
+        self.still_mine()
+
+    def test_taking_a_skill_out_says_what_was_kept(self):
+        self.write("my-files/cards/01-x/card.md", b"x")
+        self.mine["my-files/cards/01-x/card.md"] = b"x"
+        self.assertEqual(json.loads(self.run_it("remove", "cards"))["kept"], "my-files/cards")
+        self.assertIsNone(json.loads(self.run_it("remove", "hk-drama"))["kept"])
+        self.still_mine()
+
+    def test_a_reinstall_over_the_old_folder_leaves_them(self):
+        """As install.txt tells the agent: keep four things, replace everything else with the files of the zip."""
+        self.edit_state(weekly=True)
+        kept = ("state.json", "catalog.json", "skills", "my-files")
+        for name in os.listdir(self.root):
+            path = os.path.join(self.root, name)
+            if name not in kept:
+                shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+        for path, data in self.repo["master"].items():
+            self.write(path, data)
+        self.assertEqual(self.run_it("selfcheck").strip(), "ok 1.0.0")
+        self.assertFalse(json.loads(self.run_it("update"))["updated"])
+        self.assertEqual(self.weekly()["action"], "send")
+        self.still_mine()
+
+    def test_a_list_that_names_them_is_refused(self):
+        x = {"sha256": sha(b"x"), "size": 1}
+        up = {"versions": {"master": "1.9.0", "cards": "1.0.1"}, "change": {"master": {"more.md": b"m\n"}, "cards": {"more.md": b"m\n"}}}
+        for part, path in (("master", self.CARD + "card.md"), ("master", "my-files/new.md"), ("cards", "my-files/new.md"),
+                           ("cards", "../../" + self.CARD + "card.md"), ("master", self.CARD + "picture.jpg")):
+            with self.subTest(path=path, part=part):
+                self.publish(listed={part: {path: x}}, **up)
+                self.run_it("update", ok=False)
+                self.assertIn("may not take", self.err)
+                self.assertFalse(self.has("more.md") or self.has("skills/cards/more.md"))
+                self.still_mine()
+
+    def test_an_update_that_fails_half_way_leaves_them(self):
+        up = self.module("update", "scripts/update.py")
+        self.publish(versions={"master": "1.9.0"}, change={"master": {"SKILL.md": b"# new\n", "references/settings.md": None}})
+        def fails(a, b):
+            raise OSError("disk full")
+        real, up.os.replace = os.replace, fails
+        try:
+            self.assertRaises(OSError, up.sync, "master", up.fetch_catalog())
+        finally:
+            up.os.replace = real
+        self.still_mine()
+
+    def test_an_older_master_does_not_take_a_cards_skill_that_needs_this(self):
+        self.publish(versions={"cards": "1.0.1"}, change={"cards": {"SKILL.md": b"# new\n"}}, meta={"cards": {**self.meta["cards"], "master": "1.0.5"}})
+        self.run_it("update")
+        self.assertIn("update AI4All first", self.err)         # the user's folder is safe only from master 1.0.5
+        self.assertEqual((self.read("skills/cards/SKILL.md"), self.state()["installed"]["cards"]), ("# cards\n", "1.0.0"))
+        self.take(versions={"master": "1.0.5"}, change={"master": {"more.md": b"m\n"}})
+        self.assertEqual(self.read("skills/cards/SKILL.md"), "# new\n")
+        self.still_mine()
+
+
 class Drama(Case):
     def note(self, **more):
         return {"tags": [], "dramas": {}, "names": {}, **more}
@@ -693,6 +817,32 @@ class Published(unittest.TestCase):
         with open(os.path.join(DRAMA, "SKILL.md"), encoding="utf-8") as f:
             listed = re.search(r"any of (.+?)\. Leave", f.read()).group(1).split()
         self.assertEqual(listed, note["tags"])
+
+    def test_the_users_own_cards_have_a_place_and_names_of_their_own(self):
+        cards = os.path.join(HERE, "skills", "greeting-cards")
+        text = {}
+        for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
+            with open(os.path.join(cards, name), encoding="utf-8") as f:
+                text[name] = f.read()
+            for path in re.findall(r"`((?:\.\./)+[^`<]*)", text[name]):     # every path that leaves the skill's folder
+                self.assertEqual(os.path.normpath(os.path.join("skills/greeting-cards", path)), "my-files/greeting-cards", name)
+            self.assertIn("../../my-files/greeting-cards/", text[name])
+        for kind in ("images", "prompts"):                    # AI4All's ids are <festival>/<card>, the user's my/<card>
+            self.assertNotIn("my", os.listdir(os.path.join(cards, "templates", kind)))
+        with open(os.path.join(cards, "about.json"), encoding="utf-8") as f:
+            needs = tuple(int(n) for n in json.load(f)["master"].split("."))
+        self.assertGreaterEqual(needs, (1, 0, 5))             # older masters would clear my-files/
+        self.assertFalse(os.path.exists(os.path.join(MASTER, "my-files")))
+        # The prompt of a card the user makes has the same parts, in the same order, as AI4All's.
+        with open(os.path.join(cards, "templates/prompts/xmas/08-hong-kong-tram.md"), encoding="utf-8") as f:
+            ours = f.read()
+        heads = lambda s: re.findall(r"^([A-Z][A-Z -]+)(?:, in order)?:", s, re.M)
+        body = re.search(r"^````\n(.*?)^````", text["references/custom-cards.md"], re.M | re.S).group(1)
+        self.assertEqual(heads(body), heads(ours))
+        self.assertEqual(set(re.findall(r"\{[A-Z_]+\}", text["references/custom-cards.md"])), set(re.findall(r"\{[A-Z_]+\}", ours)))
+        for line in ("id", "festival", "image", "subject", "greeting_said_by", "default_wish", "empty_area", "empty_area_box", "text_colour"):
+            self.assertRegex(body, "(?m)^%s: " % line)
+            self.assertRegex(ours, "(?m)^%s: " % line)
 
     def test_reminders_are_dated_and_short(self):
         for name, _ in self.abouts():

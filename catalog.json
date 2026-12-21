@@ -1,15 +1,15 @@
 {
- "release": 6,
+ "release": 7,
  "master": {
-  "version": "1.0.4",
-  "note": "訊息排版更適合手機：按劇名就開劇集頁",
+  "version": "1.0.5",
+  "note": "你自己加入的賀卡有專屬位置，更新不會改動",
   "files": {
    "SKILL.md": {
-    "sha256": "05d2b65369fc66982295827cd8292b66887c5c28e40674193cab745b1c7185cf",
-    "size": 7982
+    "sha256": "dae658ff800f497b4f4de1f5fb2052ebf0523e6026e80a2b108773e53f9273eb",
+    "size": 8723
    },
    "VERSION": {
-    "sha256": "d1b77b88f4b9f675a900e4143ac768a21218623cfe1703ca43162388c3271bd6",
+    "sha256": "8c54bfab7f1ae9bd1a7148eae41e7b0a8f4ad3726e0cac70f823a2d45db9e60c",
     "size": 6
    },
    "skill.yaml": {
@@ -21,41 +21,41 @@
     "size": 2257
    },
    "scripts/ai4all.py": {
-    "sha256": "610098b4627b594bdfb6ffe68c231cff7186f3f380a266cdc4b553982fd7df1d",
-    "size": 19894
+    "sha256": "83c5fedcc69e085d8cc311965dce28d3c2c320585682c13c3ae9742a65f460cf",
+    "size": 20071
    },
    "scripts/common.py": {
     "sha256": "ae3721aefe7072ded8a2dcdd3bc79029ca7b7a062198440b8d26016e3f4d5066",
     "size": 3550
    },
    "scripts/update.py": {
-    "sha256": "acf1d6cf2acd2e578685ed144f99def946f893458f8c637140196e459172e77e",
-    "size": 10421
+    "sha256": "eda47cc5b21824f6f3566b3dfde2bfd55bc95d268325e0419fbb3cbe89cf8f2a",
+    "size": 10846
    }
   }
  },
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.2.1",
-   "note": "更新了更改通知的說明",
+   "version": "1.3.0",
+   "note": "可以自己加卡：用你的圖片、由助理畫一張，或參考一張圖。想試的話，對我說「自己加卡」",
    "title": "節日賀卡",
-   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式。",
-   "needs": "只需要可以生成有聲影片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
-   "master": "1.0.0",
+   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式，也可以用你自己的圖片，或由助理畫一張新的。",
+   "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
+   "master": "1.0.5",
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "07dd5c593c8141179bbc355700a0b95fa33885d8e267a97e1d30b9724508102b",
-     "size": 10428
+     "sha256": "a500352211bb693c14985b653182318ac7756d733aa8b5942baa3793a08a9702",
+     "size": 12559
     },
     "VERSION": {
-     "sha256": "6cf4e084b47f33c9b02ef79279d157833868f8f70514169a768be353ee328fea",
+     "sha256": "64d23f858ef51b0f996e4966d4e27c0371b437e2d2787890b1f7ad22d4ec5663",
      "size": 6
     },
     "about.json": {
-     "sha256": "879224c3e49cd549474120a1e55cd7a013c61951d6d462825340d397b61edfd7",
-     "size": 434
+     "sha256": "0ef0afe671e82f845e3932c9a9fb0f5f41731081fd4ee8e4b90508df0acb6833",
+     "size": 557
     },
     "weekly.json": {
      "sha256": "7504c669d744c0e29ef0adcf450d182d32e61474b2d0587f433a8debb6b8da97",
@@ -65,17 +65,21 @@
      "sha256": "36c8e67710fc988044bcb6d989e179a74cc512fcb780594d3131d27db3d8447c",
      "size": 326378
     },
+    "references/custom-cards.md": {
+     "sha256": "187e7822017941ad8dfa939aed1047f5f396770517098574b6a1b0e819867d88",
+     "size": 14387
+    },
     "references/dashboard.md": {
-     "sha256": "8908d6e3c1d65ed02211922b51258368d46579241dc5d7d791982013a2343517",
-     "size": 6300
+     "sha256": "95e581fbd8b28a207b006e12470866fb6679505bb1cb79b2ecb63a9309966d72",
+     "size": 7752
     },
     "templates/README.md": {
-     "sha256": "818c08010815e485722f482eb9cab94c4d9253f65a2b7018d5e352659d9e1619",
-     "size": 6569
+     "sha256": "c3bd4896ca81a5a7b5b00fa00f39edbd1e349acc3c2e45671a4e705a8fdaef78",
+     "size": 6780
     },
     "templates/index.md": {
-     "sha256": "1ac053f8c05b645879886a416af0c0be28a85edbeaea1c93c7ea8e173dc9585c",
-     "size": 5945
+     "sha256": "1b97a8cc45dee74c43d838d42db085e60365d208df6692377dd0edc08dca87fc",
+     "size": 6036
     },
     "templates/images/xmas/01-ink-dogs.jpg": {
      "sha256": "8713c461dd4df585a331f07ea716b4ba94a23f51c205cd94528efc6ff582c185",

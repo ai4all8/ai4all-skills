@@ -3,7 +3,8 @@
 
 The list (catalog.json on main) names a release, the master's files and every skill's files, each with its size
 and SHA-256. A file is fetched only from that release's tag, only when it differs from the copy here, and only
-into this folder. Every file must match its size and SHA-256. The settings files (state.json) are never touched.
+into this folder. Every file must match its size and SHA-256. The settings files (state.json) and everything in
+my-files/, which is what the user made, are never read, changed or removed.
 New scripts must pass their own check before the swap, and the old files are put back if the swap fails.
 """
 import concurrent.futures
@@ -31,6 +32,7 @@ TEXT = re.compile(r"VERSION|%s{0,4}%s\.(?:md|json|yaml|txt)" % (FOLDER, NAME))
 CODE = re.compile(r"scripts/[a-z0-9_]+\.py")
 ASSET = re.compile(r"%s{1,4}%s\.(?:jpg|jpeg|png|webp)" % (FOLDER, NAME))
 KEPT = ("state.json", "catalog.json", "picture.jpg", "weekly.jpg")      # made here: never listed, never removed
+MINE = "my-files"              # the user's own folder, beside skills/: no list may name it, no update or removal touches it
 MAX_TEXT, MAX_ASSET, MAX_FILES, MAX_TOTAL = 300_000, 3_000_000, 600, 100_000_000
 
 
@@ -42,7 +44,7 @@ def number(version):
 
 def most(path, master=False):
     """The largest size this file may have here. 0: the skill does not take such a file."""
-    if path in KEPT or (master and path.startswith("skills/")):
+    if path in KEPT or path.split("/")[0] == MINE or (master and path.startswith("skills/")):
         return 0
     if TEXT.fullmatch(path) or CODE.fullmatch(path):
         return MAX_TEXT
@@ -138,12 +140,17 @@ def digest(path):
         return None
 
 
+def not_ours(top, master):
+    """Folders at the top of a part that an update leaves alone: hidden ones, the user's own and, in the master, the skills."""
+    return top.startswith(".") or top == MINE or (master and top == "skills")
+
+
 def here(root, master):
     """The files in this folder that a list could have put there."""
     out = []
     for d, dirs, names in os.walk(root):
         rel = os.path.relpath(d, root).replace(os.sep, "/")
-        dirs[:] = [x for x in dirs if not x.startswith(".") and x != "__pycache__" and not (master and rel == "." and x == "skills")]
+        dirs[:] = [x for x in dirs if not x.startswith(".") and x != "__pycache__" and not (rel == "." and not_ours(x, master))]
         out += [p for p in (n if rel == "." else rel + "/" + n for n in names) if most(p, master)]
     return out
 
@@ -232,6 +239,6 @@ def sync(part, cat):
                 pass
     for d, _, _ in os.walk(root, topdown=False):                # folders the removed files left empty
         top = os.path.relpath(d, root).split(os.sep)[0]
-        if d != root and not top.startswith(".") and not (master and top == "skills") and not os.listdir(d):
+        if d != root and not not_ours(top, master) and not os.listdir(d):
             os.rmdir(d)
     return True

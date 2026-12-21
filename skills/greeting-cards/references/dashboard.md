@@ -17,18 +17,22 @@ Build the page as a lasting web page with saved state that you can read and the 
 - **寄送批次** (Instagram lists only): the next batch (chosen, approved, not sent, at most five), 已寄出 / 未寄出 counts, 「全部已寄出」 when none are left.
 - **A receiver's row** (two columns on a computer, one on a phone): checkbox, initial, name, @username (WhatsApp: 最後聯絡 date; 自己加名: neither), 已自訂 mark; when chosen, the card's thumbnail and title and a 自訂 button; when sent, 已寄出 with date, time and batch. Marks: 群組, 「IG + WhatsApp」.
 - **自訂 panel** (opens under the row):
-  - the card, large, with the on-screen text laid over it; arrows to change card; 隨機再抽 (which leaves out the couple cards, like the first draw); a grid of all cards with real thumbnails and titles;
+  - the card, large, with the on-screen text laid over it; arrows to change card; 隨機再抽 (which leaves out the couple cards and the user's own, like the first draw); a grid of all cards with real thumbnails and titles;
+  - in the same grid, after AI4All's cards, the group **我的賀卡**: the user's own cards for this festival or for any, each with its title and **全部用這張**, which first asks 「為 N 人換成這張？」 and then gives the card to everyone chosen in the list shown who has no video yet. Last in the group, a tile **自己加卡** that shows 「返去對話，把圖片傳給我，或者告訴我想要甚麼畫面。」 The page takes no upload. Under the group: 「想改名或刪除，在對話告訴我。」
   - 名稱, 預設訊息 with its switch, 自訂訊息, 額外 video 生成指示, 畫面顯示英文名; the live greeting line; saved automatically, 已自動儲存;
   - **影片預覽**: a player, or 「未有預覽」; a comment box 「邊度要改？」 with **儲存留言**, then 「已儲存，返去對話叫我生成」. Do not label it 重新生成: the page cannot start anything; **可以寄出**, which the user presses when they are happy with the video (Instagram lists only); **下載影片**, on every list, the file named after the receiver;
   - **寄送狀態**: 已寄出 with its time, or 未寄出; for 自己加名 and WhatsApp, 已準備 once the video is there; a switch for cards sent by hand.
 - **Several at once**: for 自己加名 and WhatsApp, a list of the videos that are ready, each with 下載影片, and 已準備 / 未準備 counts, in the place where Instagram has 寄送批次.
-- **A festival with no cards**: 「這個節日的賀卡尚未推出。」
+- **A festival with no cards of AI4All's**: 「這個節日的賀卡尚未推出，你可以先用自己的卡。」 with 我的賀卡 and its 自己加卡 tile below.
+- **The user's own cards on the page**: they are kept in `../../my-files/greeting-cards/` (see `custom-cards.md`), and the page shows them. Whenever you build, open or change the page, look at the folders there and bring 我的賀卡 in line. If the page was made before there was such a group, add the group and leave everything the user has filled in as it is.
 
 ## What it stores
 
 For each receiver and festival: `id`, `source` (manual, instagram, whatsapp), `username`, `displayName`, `category` (manual, mutual, followers-only, following-only, recent, year, group), `cardName`, `useDefault`, `defaultMessage`, `customMessage`, `additionalInstruction`, `assignedCardId`, `showEnglishNameOnScreen`, `previewComment`, `regenerateRequested`, `previewStatus`, `approved`, `preparedAt`, `sentAt`, `sentBatch`, `sentCardId`. `selected` and `alsoInBoth` are shared by all festivals.
 
-What you need to be able to do with it: read the choices and settings, read the next batch, add a name to 自己加名, put a preview in, mark cards prepared or sent. If you change the festival shown in order to read it, change it back.
+`assignedCardId` and `sentCardId` are `<festival>/<card>` for AI4All's cards and `my/<folder>` for the user's own.
+
+What you need to be able to do with it: read the choices and settings, read the next batch, add a name to 自己加名, put a preview in, add, rename or take out a card in 我的賀卡, mark cards prepared or sent. If you change the festival shown in order to read it, change it back.
 
 ## Look
 
@@ -36,8 +40,8 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
 
 ## Making a video
 
-1. The first frame is `templates/images/<festival>/<card>.jpg`, 1:1, exactly as it is. Sound on.
-2. The prompt is in `templates/prompts/<festival>/<card>.md`. Fill in `{GREETING}`, `{SECONDS}` and `{NAME_NOTE}` as `templates/README.md` says. If your video tool cannot make a clip that long, shorten the message, not the speaking time.
+1. The first frame is `templates/images/<festival>/<card>.jpg`, 1:1, exactly as it is. Sound on. For a card of the user's own (`my/<folder>`), it is the picture in `../../my-files/greeting-cards/<folder>/`.
+2. The prompt is in `templates/prompts/<festival>/<card>.md`, or for a card of the user's own in its `card.md`. Fill in `{GREETING}`, `{SECONDS}` and `{NAME_NOTE}` as `templates/README.md` says. If your video tool cannot make a clip that long, shorten the message, not the speaking time.
 3. **On-screen text.** Replace the prompt's whole `NO ON-SCREEN TEXT` paragraph with this one, filled in from the card's `empty_area` and `text_colour` and the festival's two lines:
 
    ```
@@ -48,8 +52,8 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
    They appear gently while the greeting is spoken and stay to the end. "May" is written letter by letter. No other letters, words, numbers, subtitles, captions or logos at any time.
    ```
 
-   Leave out the name line, and the sentence about it, when there is no English name or the switch is off. If the user wants no text, keep the prompt as it is.
+   Leave out the name line, and the sentence about it, when there is no English name or the switch is off. If the user wants no text, or the card's `empty_area` is `none`, keep the prompt as it is.
 4. The spoken message is never shown as subtitles. Chinese on screen is written left to right, like the greeting line, and kept to a few characters. Spell a phrase the user adds character by character in the prompt.
 5. An unseen voice is a woman's unless the user wants another: change the VOICE line.
-6. Look at frames from the middle and the end of every take: each line exact, no missing, doubled or wrong character, nothing extra. Make a failed take again. If the text fails twice, make the card with no text and tell the user.
+6. Look at frames from the middle and the end of every take: each line exact, no missing, doubled or wrong character, nothing extra. Make a failed take again. If the text fails twice, make the card with no text and tell the user. With real people in the picture, also follow "Photos of real people" in `custom-cards.md`.
 7. Keep the size the tool gives, 720p or better.

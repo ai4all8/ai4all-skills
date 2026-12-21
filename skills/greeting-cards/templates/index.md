@@ -2,7 +2,7 @@
 
 Updated: 2026-12-21
 
-Every card available now is listed here. Each card is one picture and one prompt file with the same name. How to use a pair is in [README.md](README.md).
+Every card available now is listed here. Each card is one picture and one prompt file with the same name. How to use a pair is in [README.md](README.md). Cards the user made are not in this list: see `references/custom-cards.md`, one folder up.
 
 ## Festivals
 
