@@ -268,6 +268,7 @@ class Setup(Case):
         # Muse refused to stop quietly when the script's own output told it to delete the task (21 Dec 2026).
         out = self.turn_on()
         self.assertIn("deletes itself", out["task"]["prompt"])
+        self.assertIn("main chat", out["task"]["deliver_to"])
         self.assertEqual(set(self.weekly()), {"action", "picture", "caption"})
         self.assertEqual(set(json.loads(self.run_it("install", "cards"))), {"id", "title", "version", "read", "needs"})
         self.run_it("setup", "--weekly", "no")
@@ -382,14 +383,12 @@ class Weekly(Case):
         self.assertNotIn("AI4All 新片", c)
         self.assertIn("最新更新", c)
         self.assertEqual(self.notices("--on", "videos", "--off", "hk-drama", "--off", "cards")["off"], ["cards", "hk-drama"])
-        self.edit_state(last=None)
         Web.hits.clear()
         c = self.weekly()["caption"]
         self.assertEqual(Web.hits["/site/api/catalog"], 0)    # a part that is off is not even read
         self.assertEqual(c.split("\n")[0], "**AI4All 新片**")
         self.assertNotIn("最新更新", c)
         self.notices("--off", "videos", "--off", "skills")
-        self.edit_state(last=None)
         self.assertEqual(self.weekly()["action"], "skip")     # everything off, task kept: the user can switch one back on
         self.assertIn("not a kind of notice", self.notices("--off", "weather", ok=False) + self.err)
         self.run_it("remove", "cards")

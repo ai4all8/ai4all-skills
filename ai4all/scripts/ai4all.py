@@ -286,6 +286,7 @@ def cmd_setup(args):
     out["skills"] = sorted(state["installed"])
     if state["weekly"]:
         out["task"] = {**state["slot"], "name": TASK, "repeat": "weekly, in the user's own time zone",
+                       "deliver_to": "WhatsApp if the user talks to you there, otherwise their main chat; not a side chat",
                        "prompt": "Weekly message of the ai4all skill: in that skill's folder follow \"Weekly message\" in SKILL.md, exactly. Once the user has switched the message off, this task sends nothing, asks nothing and deletes itself."}
     else:
         out["task"] = None
@@ -350,6 +351,7 @@ def cmd_notices(args):
         state["page"] = "" if args.page == "none" else args.page
     state["off"] = [k for k in names if k in args.off or (k in state["off"] and k not in args.on)]
     if args.off or args.on or args.page:
+        state["last"] = None                      # made with the old choices: a run soon after must not repeat it
         common.save_state(state)
     show(weekly=state["weekly"], off=state["off"], kinds=names, page=state["page"])
 

@@ -39,9 +39,9 @@ python3 scripts/ai4all.py setup --install all --weekly yes --auto-update yes
 - `--install`: `all`, `none`, or ids separated by commas (`hk-drama,greeting-cards`).
 - `--links plain`: add this if your chat shows `[觀看](https://…)` as raw text instead of a word that can be tapped.
 
-5. If `task` in the output is not null, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone. Deliver it to the user's main chat with you, the one they use every day (in Muse, the main chat, which is also the one in WhatsApp), even if this is a side chat. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
+5. If `task` in the output is not null, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone. Deliver it where `deliver_to` says, even if you are setting up in a side chat. Muse keeps WhatsApp and the main chat apart, so name the one you mean. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
 6. For each skill in `added`, read its file. If it has a part for the first time, follow it now.
-7. If the weekly message is on, read `references/settings.md`. If you can make the page it describes, build it, then run `python3 scripts/ai4all.py notices --page <its address>`. The weekly message then links to it. If you cannot, go on without it.
+7. If the weekly message is on, read `references/settings.md`. If you can make the page it describes, build it and save its address as that file says. The weekly message then links to it. If you cannot, go on without it.
 8. Last, tell the user the day and time of the weekly message and which chat it comes to, and how to turn notices off: on their settings page if there is one (give the link), or by telling you, one kind or all of them.
 
 ## Weekly message
@@ -68,7 +68,7 @@ If the user answers a message by asking for a new skill it named, add it as in "
 
 - **One kind of notice off or on**: `python3 scripts/ai4all.py notices` shows each kind by name (`kinds`), which are `off`, and the user's settings page (`page`), if there is one. Change it with `notices --off <id>` or `--on <id>`. If there is a page, set its switch to match. If the user only says 「AI4All 通知設定」, show what is on and off, give the page's link if there is one, and ask what to change.
 - **Stop the weekly message** (「停止 AI4All 訊息」): run `setup --weekly no`, delete the scheduled task "AI4All weekly", and set `stopped` on the page, if there is one. Do it at once and confirm in one line. If the user pressed 全部停止 on the page instead, the next run does this by itself.
-- **Start it again**: `setup --weekly yes`. Create the task it prints, unless that task is still there, and clear `stopped` on the page, if there is one. The kinds that were off stay off.
+- **Start it again**: `setup --weekly yes`. Create the task it prints as in "First time", step 5, unless that task is still there, and clear `stopped` on the page, if there is one. The kinds that were off stay off.
 - **Update now**: `python3 scripts/ai4all.py update`. Automatic updates: `setup --auto-update yes` or `no`.
 - **Remove everything**: delete the scheduled task and the settings page, then this folder.
 

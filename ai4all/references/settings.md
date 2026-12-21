@@ -18,6 +18,10 @@ Traditional Chinese, unless the user uses another language with you. One column,
 
 `stopped`: true or false. `off`: the list of ids that are switched off. You must be able to read both and to write both.
 
+## Its address
+
+Save it with `python3 scripts/ai4all.py notices --page <address>`, so that the weekly message can link to it. The address you want is the one that opens the page for the signed-in user. It need not be a public link, and do not make one. In Muse it is `https://muse.ai/library/artifacts/<the Space's name in the address bar>`.
+
 ## Keeping the two in step
 
 - **The page wins.** Before each weekly message, read `stopped` and `off` from the page and bring the skill in line, as "Weekly message" in `SKILL.md` says.

@@ -1,15 +1,15 @@
 {
- "release": 4,
+ "release": 5,
  "master": {
-  "version": "1.0.2",
-  "note": "通知設定改為只存放在你的 AI 助理；停止後不會再問你",
+  "version": "1.0.3",
+  "note": "每週訊息會送到 WhatsApp；改完通知設定即時生效",
   "files": {
    "SKILL.md": {
-    "sha256": "5fa0c0435e12eaef5909863b61f8690893b79a65b7425fd722e6c938bd2dbe7d",
-    "size": 7995
+    "sha256": "05d2b65369fc66982295827cd8292b66887c5c28e40674193cab745b1c7185cf",
+    "size": 7982
    },
    "VERSION": {
-    "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
+    "sha256": "f5e5c9534532840fcd45bb002e69ed85c61dba2753450e26b448b7df1481e24d",
     "size": 6
    },
    "skill.yaml": {
@@ -17,12 +17,12 @@
     "size": 306
    },
    "references/settings.md": {
-    "sha256": "7131677fe6a5c5bd2a609ec5d2afe6f87bed69a71a7341a7c15f3d42145756db",
-    "size": 1914
+    "sha256": "be49eb79e5c15ee00fa716aa1e58361451d9b3aa10b987416c151b1f0734c796",
+    "size": 2257
    },
    "scripts/ai4all.py": {
-    "sha256": "45f280ad346efb470394bfce1901fd0b7aef31dd04d7f8362880672c78faba4a",
-    "size": 19845
+    "sha256": "f74ba7592f775bbfae3e982973bd72f932b3b3c7be385aca124808c61fa819cf",
+    "size": 20084
    },
    "scripts/common.py": {
     "sha256": "c634b40bce76f1c04b9f674a3543732fd522fd01e7c0ea250e74788640fc6550",
