@@ -1,5 +1,5 @@
 {
- "release": 7,
+ "release": 8,
  "master": {
   "version": "1.0.5",
   "note": "你自己加入的賀卡有專屬位置，更新不會改動",
@@ -37,8 +37,8 @@
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.3.0",
-   "note": "可以自己加卡：用你的圖片、由助理畫一張，或參考一張圖。想試的話，對我說「自己加卡」",
+   "version": "1.4.0",
+   "note": "可以用自己的錄音做賀卡的聲音，對我說「用我段錄音」。也可以自己加卡，對我說「自己加卡」",
    "title": "節日賀卡",
    "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式，也可以用你自己的圖片，或由助理畫一張新的。",
    "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
@@ -46,11 +46,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "a500352211bb693c14985b653182318ac7756d733aa8b5942baa3793a08a9702",
-     "size": 12559
+     "sha256": "127bf30488f4bbc3d7000f4c617966e982769e06075d272853d65109d5cf2d23",
+     "size": 12738
     },
     "VERSION": {
-     "sha256": "64d23f858ef51b0f996e4966d4e27c0371b437e2d2787890b1f7ad22d4ec5663",
+     "sha256": "78b591400c56b7b67b8cb3b2b8a8e65e9093897f02ce0878e6b5405c68620fa7",
      "size": 6
     },
     "about.json": {
@@ -66,12 +66,12 @@
      "size": 326378
     },
     "references/custom-cards.md": {
-     "sha256": "187e7822017941ad8dfa939aed1047f5f396770517098574b6a1b0e819867d88",
-     "size": 14387
+     "sha256": "b7e53c24409af2430a23725649966a4cf314e36406794c71f1cf64b1fba0114a",
+     "size": 14555
     },
     "references/dashboard.md": {
-     "sha256": "95e581fbd8b28a207b006e12470866fb6679505bb1cb79b2ecb63a9309966d72",
-     "size": 7752
+     "sha256": "262df9ed4a89a048c9a028d0ab6218f83a596930a9167bba89a94d9aa9a7c459",
+     "size": 10158
     },
     "templates/README.md": {
      "sha256": "c3bd4896ca81a5a7b5b00fa00f39edbd1e349acc3c2e45671a4e705a8fdaef78",

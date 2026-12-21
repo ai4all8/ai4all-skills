@@ -1,6 +1,6 @@
 # 自己加卡: cards the user makes
 
-The user can add cards of their own and use them again like the ones in `templates/`. On the page they are the group 「我的賀卡」. Such a card serves any of the four festivals, also one that has no cards in `templates/` yet.
+The user can add cards of their own and use them again like the ones in `templates/`. On the page they are the group 「我的賀卡」. Each card belongs to one of the four festivals, also one that has no cards in `templates/` yet, or to `any`. The page shows it under its own festival only, and an `any` card under all four.
 
 ## Where they are kept
 
@@ -45,7 +45,7 @@ Pictures come in through the chat. The page has no upload. If you cannot save a 
 
 The reference shows the style. The new card is not a copy of it.
 
-1. **Take from it only**: the medium and the brushwork, the colours, the light, the mood, how much is left empty. **Do not take**: its subject or characters, its arrangement, its words, its signature or logo.
+1. **Take from it only**: the medium and the brushwork, the colours, the light, the mood, how much is left empty. **Do not take**: its subject or characters, its arrangement, its own ornaments and small props (choose others of the same festival), its words, its signature or logo.
 2. If the user has not said what the new picture should show, ask that one question. If they say 「照樣整一張」, or want the same thing with a small change, explain that you can follow the style but not copy someone else's card, and ask for another subject.
 3. Say what style you see in one line, so that the user can correct it. Then go on as in way 2. Give your tool the reference as a style reference if it takes one. If it keeps copying, leave the reference out and describe the style in words.
 4. Put the two side by side before you show the new one. If a person would call it the same card, make it again with another subject or arrangement (this is the one remake that way 2 allows without asking).

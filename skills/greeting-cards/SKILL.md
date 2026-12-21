@@ -52,6 +52,7 @@ For each receiver:
 - **預設訊息**: starts as the card's own `default_wish` and changes with the card. Can be edited or switched off.
 - **自訂訊息**: blank at first. Default only, custom only, or both.
 - **額外 video 生成指示**: free text, such as another line to show in the video.
+- **Their own voice**: the user can send a recording in the chat to be the voice of a card, 「用我段錄音」. Follow "The user's own recording" in `references/dashboard.md`.
 - **畫面顯示英文名**: on at first. Only English names are shown on screen, because video tools often get Chinese names wrong.
 - A live line shows what will be said: 「{名稱}，{開場白}{預設訊息}{自訂訊息}」.
 

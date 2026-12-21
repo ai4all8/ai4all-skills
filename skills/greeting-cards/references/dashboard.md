@@ -57,3 +57,22 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
 5. An unseen voice is a woman's unless the user wants another: change the VOICE line.
 6. Look at frames from the middle and the end of every take: each line exact, no missing, doubled or wrong character, nothing extra. Make a failed take again. If the text fails twice, make the card with no text and tell the user. With real people in the picture, also follow "Photos of real people" in `custom-cards.md`.
 7. Keep the size the tool gives, 720p or better.
+
+### The user's own recording
+
+The user can send a recording in the chat (「用我段錄音」, 「用我把聲」, an mp3 or a voice memo) to be the voice of a card, any card, instead of a generated voice. It takes the place of the whole spoken greeting: do not add the opening, the wish or the name.
+
+1. Ask once, if you do not know: 「這段錄音是你自己的聲音，或者對方同意你使用嗎？」 If not, do not use it. No famous voices.
+2. Write down its length. The video is that long plus about 2 seconds, in whole seconds, 8 at least: the voice starts after 1 second, and the picture holds still at the end. If that is longer than your video tool can make, or than 15 seconds, ask for a shorter recording. Do not speed it up or cut it.
+3. A recording that says a name is for that receiver only. One without a name can go to several. Show the words you hear and ask the user to correct them. Your transcript may turn Cantonese into other words, so never put it on screen. The words on screen stay the festival's lines, as above.
+4. **A character says it**, when the card's `greeting_said_by` is a character. Video tools often take no sound file, so put the recording in a video first: an mp4 of the card's picture standing still, as long as the card, with the recording starting at 1 second and silence around it. Give the tool the card's picture as the first frame and this mp4 as the video reference. In the prompt, replace the paragraphs `THE GREETING`, `VOICE` and `SOUND` with:
+
+   ```
+   THE GREETING: the only sound is the sound track of the reference video, kept exactly as it is. {the owl} looks at the viewer and says it, its mouth moving with the voice and closed in every pause and after the last word. No other voice, no music, no added words.
+   ```
+
+5. **An unseen voice says it**, always so with real people in the picture. Make the video as usual with no voice, or take one that is already made, and put the recording in place of its whole sound track. The picture is not made again. Nobody's mouth moves.
+6. Compare the finished sound with the recording. If the tool changed the voice, put the recording back in place of the sound track. Then ask the user to watch and listen once.
+7. If you cannot make the mp4, or your tool takes no video reference, use 5 with a card that has an unseen voice, and say so.
+
+The recording goes to your own video tool and nowhere else.
