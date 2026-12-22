@@ -861,6 +861,21 @@ class Published(unittest.TestCase):
             self.assertRegex(body, "(?m)^%s: " % line)
             self.assertRegex(ours, "(?m)^%s: " % line)
 
+    def test_a_picture_of_the_users_goes_into_the_chat_and_needs_one_yes(self):
+        text = {}
+        for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
+            with open(os.path.join(HERE, "skills", "greeting-cards", name), encoding="utf-8") as f:
+                text[name] = f.read()
+            self.assertNotIn("new/<id>", text[name])          # no picture waits on the page: it could not be read back
+        page, own = text["references/dashboard.md"], text["references/custom-cards.md"]
+        tile = page.split("\n## The 自己加卡 tile\n")[1].split("\n## ")[0]
+        self.assertIn("把圖片拖進對話", tile)
+        self.assertIn("no upload button", tile)
+        self.assertIn('"The 自己加卡 tile"', page)
+        first = own.split("\n### 1. ")[1].split("\n### 2. ")[0]
+        self.assertIn("加入即表示", first)
+        self.assertNotIn("？", first)                          # the only question is the one in "Save it"
+
     def test_reminders_are_dated_and_short(self):
         for name, _ in self.abouts():
             path = os.path.join(HERE, "skills", name, "weekly.json")

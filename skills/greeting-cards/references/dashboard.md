@@ -18,13 +18,22 @@ Build the page as a lasting web page with saved state that you can read and the 
 - **A receiver's row** (two columns on a computer, one on a phone): checkbox, initial, name, @username (WhatsApp: 最後聯絡 date; 自己加名: neither), 已自訂 mark; when chosen, the card's thumbnail and title and a 自訂 button; when sent, 已寄出 with date, time and batch. Marks: 群組, 「IG + WhatsApp」.
 - **自訂 panel** (opens under the row):
   - the card, large, with the on-screen text laid over it; arrows to change card; 隨機再抽 (which leaves out the couple cards and the user's own, like the first draw); a grid of all cards with real thumbnails and titles;
-  - in the same grid, after AI4All's cards, the group **我的賀卡**: the user's own cards for this festival or for any, each with its title and **全部用這張**, which first asks 「為 N 人換成這張？」 and then gives the card to everyone chosen in the list shown who has no video yet. Last in the group, a tile **自己加卡** that shows 「返去對話，把圖片傳給我，或者告訴我想要甚麼畫面。」 The page takes no upload. Under the group: 「想改名或刪除，在對話告訴我。」
+  - in the same grid, after AI4All's cards, the group **我的賀卡**: the user's own cards for this festival or for any, each with its title and **全部用這張**, which first asks 「為 N 人換成這張？」 and then gives the card to everyone chosen in the list shown who has no video yet. Last in the group, on a row of its own and across the whole width, the tile **自己加卡**: see "The 自己加卡 tile". Under the group: 「想改名或刪除，在對話告訴我。」
   - 名稱, 預設訊息 with its switch, 自訂訊息, 額外 video 生成指示, 畫面顯示英文名; the live greeting line; saved automatically, 已自動儲存;
   - **影片預覽**: a player, or 「未有預覽」; a comment box 「邊度要改？」 with **儲存留言**, then 「已儲存，返去對話叫我生成」. Do not label it 重新生成: the page cannot start anything; **可以寄出**, which the user presses when they are happy with the video (Instagram lists only); **下載影片**, on every list, the file named after the receiver;
   - **寄送狀態**: 已寄出 with its time, or 未寄出; for 自己加名 and WhatsApp, 已準備 once the video is there; a switch for cards sent by hand.
 - **Several at once**: for 自己加名 and WhatsApp, a list of the videos that are ready, each with 下載影片, and 已準備 / 未準備 counts, in the place where Instagram has 寄送批次.
 - **A festival with no cards of AI4All's**: 「這個節日的賀卡尚未推出，你可以先用自己的卡。」 with 我的賀卡 and its 自己加卡 tile below.
-- **The user's own cards on the page**: they are kept in `../../my-files/greeting-cards/` (see `custom-cards.md`), and the page shows them. Whenever you build, open or change the page, look at the folders there and bring 我的賀卡 in line. If the page was made before there was such a group, add the group and leave everything the user has filled in as it is.
+- **The user's own cards on the page**: they are kept in `../../my-files/greeting-cards/` (see `custom-cards.md`), and the page shows them. Whenever you build, open or change the page, look at the folders there and bring 我的賀卡 in line. If the page was made before there was such a group, or its 自己加卡 tile is not as described here, bring that part up to date, also when the user says 「更新賀卡頁」, and leave everything the user has filled in as it is.
+
+## The 自己加卡 tile
+
+The user's picture goes into the chat, not into the page: a picture dropped on the page stays there, and you cannot take it out again as a file. So the tile tells the user where to drop it.
+
+- On a computer: 「在這一頁旁邊打開對話，把圖片拖進對話，就可以加成賀卡。」 If you know which button opens the chat there, name it. On a phone: 「返去對話，把圖片傳給我，就可以加成賀卡。」 Below it, smaller: 「想由我畫一張，或者參考一張圖片的風格，在對話告訴我。」
+- It is a note, not a drop area: no upload button and no dashed border.
+- If the user drops a picture on the page all the same, the browser must not open it or leave the page, and the tile shows for a moment: 「請把圖片放進對話，不是這一頁。」
+- When the card is saved, put it in 我的賀卡 at once, so that the user sees it appear beside the chat.
 
 ## What it stores
 

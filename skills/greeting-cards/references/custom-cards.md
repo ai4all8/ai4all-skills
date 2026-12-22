@@ -18,20 +18,22 @@ my-files/greeting-cards/01-grandma-garden/card.md        its details and its vid
 
 ## Three ways to add one
 
-If the user says which way they want, start. If they only say 「自己加卡」, ask in one message. In Chinese:
+If the user says which way they want, start. A picture that comes with no words, or only with 「自己加卡」 or a name for the card, while the user is making cards, is way 1: do not ask which way. If they say 「自己加卡」 and send no picture, ask in one message. In Chinese:
 
 > 你想怎樣加自己的賀卡？
-> 1. **用你的圖片**：把圖片傳給我。
+> 1. **用你的圖片**：把圖片拖進對話，或者傳給我。
 > 2. **由我畫一張**：告訴我想要甚麼畫面。
 > 3. **參考一張圖片**：把參考圖傳給我，再告訴我新的畫面要有甚麼。我只參考它的風格，不會照抄。
 
-Pictures come in through the chat. The page has no upload. If you cannot save a picture from the chat as a file, say so and offer way 2.
+Pictures come in through the chat, also when the page is open beside it. The page itself takes none. If you cannot save a picture from the chat as a file, say so and offer way 2.
 
 ### 1. The user's own picture
 
-1. Ask once, before anything else: 「這張圖片是你自己拍攝或繪畫，或者你有權使用的嗎？如果有其他人在圖中，他們（小朋友則由家長）同意嗎？」 Leave out the second question when there is nobody in it. If it is not theirs to use, offer way 2 or 3. If someone in it has not agreed, ask for another picture.
+One message from you and one yes from the user are enough. Do not ask anything before that message, unless the picture itself gives you a reason: a watermark or a signature, a famous person, a character that belongs to someone else.
+
+1. Look at the picture. Several at once: get each one ready, and show them together.
 2. Make it fit, as in "Is the picture fit for a card?". Turn it the right way up, then crop or add a margin, nothing else: do not retouch it, sharpen it or redraw it. Save it as a new file, at most 2048 pixels a side, without the location data a phone puts in its photos.
-3. Go to "Save it".
+3. Go to "Save it". In its step 3, put this after the question: 「加入即表示這張圖片是你自己的，或者你有權使用；圖中的人（小朋友則由家長）亦同意。」 Leave out the part about people when there is nobody in it. The yes answers both. If the user says it is not theirs to use, offer way 2 or 3. If someone in it has not agreed, ask for another picture.
 
 ### 2. You make the picture
 
@@ -49,7 +51,7 @@ The reference shows the style. The new card is not a copy of it.
 2. If the user has not said what the new picture should show, ask that one question. If they say 「照樣整一張」, or want the same thing with a small change, explain that you can follow the style but not copy someone else's card, and ask for another subject.
 3. Say what style you see in one line, so that the user can correct it. Then go on as in way 2. Give your tool the reference as a style reference if it takes one. If it keeps copying, leave the reference out and describe the style in words.
 4. Put the two side by side before you show the new one. If a person would call it the same card, make it again with another subject or arrangement (this is the one remake that way 2 allows without asking).
-5. **The reference is the user's own photo** (if it looks like one, ask the questions in way 1; a card or an illustration needs no question): here the new picture may show the same people, pet or place, drawn in another style, if that is what they want. Ask them to check the likeness.
+5. **The reference is the user's own photo** (if it looks like one, ask whether it is theirs to use and whether the people in it agree; a card or an illustration needs no question): here the new picture may show the same people, pet or place, drawn in another style, if that is what they want. Ask them to check the likeness.
 6. Do not keep the reference in the card's folder.
 
 Ways 2 and 3: no famous people, and no characters, brands or logos that belong to someone else.

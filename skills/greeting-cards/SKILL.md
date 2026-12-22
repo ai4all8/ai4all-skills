@@ -67,11 +67,11 @@ Who is chosen is shared by all festivals. The rest is kept for each festival.
 
 ## Cards of their own
 
-The user can add a card in three ways: a picture of their own, a picture you draw, or a new picture that follows the style of a reference. It is kept in 「我的賀卡」 and can be used again like AI4All's cards. Whenever they ask for one (「自己加卡」, 「用我張相整賀卡」, 「畫一張新賀卡」, 「參考呢張圖整賀卡」), before or after they have receivers, follow `references/custom-cards.md`. In short:
+The user can add a card in three ways: a picture of their own, dropped or sent in the chat, a picture you draw, or a new picture that follows the style of a reference. It is kept in 「我的賀卡」 and can be used again like AI4All's cards. Whenever they ask for one (「自己加卡」, 「用我張相整賀卡」, 「畫一張新賀卡」, 「參考呢張圖整賀卡」), before or after they have receivers, follow `references/custom-cards.md`. In short:
 
 - The user sees and accepts the picture first. Only then is it saved as a card, and only later, in step 3, is a video made with it.
 - It is saved in `../../my-files/greeting-cards/`, which no update touches. Never save it in this skill's own folder: an update would delete it there.
-- Mention once, when you show the first cards, that they can add their own: 「想用自己的圖片，或者由我畫一張，對我說「自己加卡」。」
+- Mention once, when you show the first cards, that they can add their own: 「想用自己的圖片，把圖片拖進對話，或者傳給我。想由我畫一張，對我說「自己加卡」。」
 
 ## Step 3: previews
 
