@@ -861,20 +861,65 @@ class Published(unittest.TestCase):
             self.assertRegex(body, "(?m)^%s: " % line)
             self.assertRegex(ours, "(?m)^%s: " % line)
 
-    def test_a_picture_of_the_users_goes_into_the_chat_and_needs_one_yes(self):
+    def test_the_page_takes_the_users_pictures_and_the_agent_fetches_them(self):
         text = {}
         for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
             with open(os.path.join(HERE, "skills", "greeting-cards", name), encoding="utf-8") as f:
                 text[name] = f.read()
-            self.assertNotIn("new/<id>", text[name])          # no picture waits on the page: it could not be read back
+            self.assertNotRegex(text[name], "takes no upload|page itself takes none|拖進對話", name)
         page, own = text["references/dashboard.md"], text["references/custom-cards.md"]
         tile = page.split("\n## The 自己加卡 tile\n")[1].split("\n## ")[0]
-        self.assertIn("把圖片拖進對話", tile)
-        self.assertIn("no upload button", tile)
-        self.assertIn('"The 自己加卡 tile"', page)
-        first = own.split("\n### 1. ")[1].split("\n### 2. ")[0]
+        shown = tile.split("**How you get the picture.**")[0]
+        self.assertIn("把圖片拖到這裏，或者按一下上載", shown)
+        self.assertNotIn("對話", shown)                        # the page works by itself
+        self.assertIn("without asking", tile)
+        self.assertIn("150 KB", tile)                         # shorter answers are not saved as a file (tried on Muse, 22 Dec 2026)
+        self.assertIn("Never copy the text out yourself", tile)
+        self.assertIn('"How you get the picture"', own)
+        self.assertIn("\n### Pictures the user has put on the page\n", own)
+        self.assertIn('"Pictures the user has put on the page"', text["SKILL.md"])
+        for s in (page, own):
+            self.assertIn("`new/<id>`", s)
+        first = own.split("\n### 1. ")[1].split("\n### ")[0]
         self.assertIn("加入即表示", first)
-        self.assertNotIn("？", first)                          # the only question is the one in "Save it"
+        self.assertNotIn("？", first)                          # in the chat, the only question is the one in "Save it"
+
+    def test_the_page_has_a_place_for_a_recording_and_it_becomes_an_mp4(self):
+        text = {}
+        for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
+            with open(os.path.join(HERE, "skills", "greeting-cards", name), encoding="utf-8") as f:
+                text[name] = f.read()
+        page = text["references/dashboard.md"]
+        place = page.split("\n## Recordings on the page\n")[1].split("\n## ")[0]
+        for s in ("把錄音拖到這裏，或者按一下上載", "WAV、MP3 或 M4A", "全部用這段錄音", "用自己的錄音"):
+            self.assertIn(s, place)
+        self.assertNotIn("對話", place)                        # the page works by itself
+        form = page.split("- **The form**")[1].split("\n")[0]
+        for s in ("賀卡名稱", "適用節日", "祝福語", "錄音", "加入賀卡", "取消"):
+            self.assertIn(s, form)
+        self.assertIn("put the recording in an mp4", page.split("\n### The user's own recording\n")[1])
+        self.assertIn("mp4", text["SKILL.md"])                # an agent that reads only the main file must know it can be done
+        for s in (text["SKILL.md"], text["references/custom-cards.md"]):
+            self.assertIn('"The user\'s own recording"', s)
+        self.assertIn('"Recordings on the page"', text["SKILL.md"])
+
+    def test_the_words_on_the_picture_can_be_switched_off_and_have_a_place(self):
+        text = {}
+        for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
+            with open(os.path.join(HERE, "skills", "greeting-cards", name), encoding="utf-8") as f:
+                text[name] = f.read()
+        page = text["references/dashboard.md"]
+        words = page.split("\n## The words on the picture\n")[1].split("\n## ")[0]
+        for s in ("節日祝賀語", "英文名", "文字位置", "自動", "套用到所有人", "empty_area_box", "With both off there are no words"):
+            self.assertIn(s, words)
+        self.assertNotIn("對話", words)
+        self.assertIn('"The words on the picture"', text["SKILL.md"])
+        self.assertEqual(page.count("`showFestivalText`"), 2)  # kept for a receiver and for a card of the user's own
+        video = page.split("\n## Making a video\n")[1]
+        self.assertIn("only if 節日祝賀語 is on", video)
+        self.assertIn("festival_text: ", text["references/custom-cards.md"])
+        for name in text:
+            self.assertNotIn("畫面顯示英文名", text[name], name)  # one name for each setting
 
     def test_reminders_are_dated_and_short(self):
         for name, _ in self.abouts():

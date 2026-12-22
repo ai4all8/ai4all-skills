@@ -84,7 +84,7 @@ In some cards a character in the picture says the greeting. In the others nobody
 
 ### On-screen text
 
-As written, the prompts keep the picture free of text. To show the festival greeting, replace the `NO ON-SCREEN TEXT` paragraph as `references/dashboard.md`, "Making a video", says. `empty_area` is the place for it, and `empty_area_box` gives the same place as `[x, y, width, height]`, in fractions of the frame from the top left. Video tools often misspell names and Chinese characters, so keep the text short and check every take.
+As written, the prompts keep the picture free of text. To show the festival greeting, which the user can switch off, replace the `NO ON-SCREEN TEXT` paragraph as `references/dashboard.md`, "Making a video", says. `empty_area` is the place for it, and `empty_area_box` gives the same place as `[x, y, width, height]`, in fractions of the frame from the top left. Video tools often misspell names and Chinese characters, so keep the text short and check every take.
 
 ## Example
 

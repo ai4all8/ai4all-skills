@@ -4,16 +4,17 @@ The user can add cards of their own and use them again like the ones in `templat
 
 ## Where they are kept
 
-In `../../my-files/greeting-cards/`, the user's own folder inside the AI4All folder, next to `skills/`. Make the folder if it is not there. One folder for each card, with two files:
+In `../../my-files/greeting-cards/`, the user's own folder inside the AI4All folder, next to `skills/`. Make the folder if it is not there. One folder for each card, with two files, and a third if the card has a recording:
 
 ```
 my-files/greeting-cards/01-grandma-garden/picture.jpg    the picture, square (or .png, .webp)
 my-files/greeting-cards/01-grandma-garden/card.md        its details and its video prompt
+my-files/greeting-cards/01-grandma-garden/voice.wav      the user's recording for it, as it came (or .mp3, .m4a)
 ```
 
 - **Never put a card of the user's anywhere in this skill's own folder.** An update removes every picture there that is not on AI4All's list. No update, new card, new festival or removal of this skill touches `my-files/`.
 - The id is `my/` and the folder's name: `my/01-grandma-garden`. AI4All's cards never start with `my/`. The name is the next free number and one to three short English words, in small letters with hyphens. Never write over a folder that is there.
-- There is no list to keep up. To see the user's cards, look at the folders. A folder without both files is not a card.
+- There is no list to keep up. To see the user's cards, look at the folders. A folder without the picture and `card.md` is not a card.
 - Write only here and on the user's page. The picture goes to your own picture or video tool when one is used, and nowhere else. Nothing goes to AI4All.
 
 ## Three ways to add one
@@ -21,11 +22,11 @@ my-files/greeting-cards/01-grandma-garden/card.md        its details and its vid
 If the user says which way they want, start. A picture that comes with no words, or only with 「自己加卡」 or a name for the card, while the user is making cards, is way 1: do not ask which way. If they say 「自己加卡」 and send no picture, ask in one message. In Chinese:
 
 > 你想怎樣加自己的賀卡？
-> 1. **用你的圖片**：把圖片拖進對話，或者傳給我。
+> 1. **用你的圖片**：拖到賀卡頁的「自己加卡」，或者按一下上載。未有賀卡頁，直接傳給我也可以。
 > 2. **由我畫一張**：告訴我想要甚麼畫面。
 > 3. **參考一張圖片**：把參考圖傳給我，再告訴我新的畫面要有甚麼。我只參考它的風格，不會照抄。
 
-Pictures come in through the chat, also when the page is open beside it. The page itself takes none. If you cannot save a picture from the chat as a file, say so and offer way 2.
+The user's own pictures come in on the page (`dashboard.md`, "The 自己加卡 tile") or in the chat. A reference comes in through the chat. If you cannot save a picture from the chat as a file, say so and offer the page or way 2.
 
 ### 1. The user's own picture
 
@@ -34,6 +35,18 @@ One message from you and one yes from the user are enough. Do not ask anything b
 1. Look at the picture. Several at once: get each one ready, and show them together.
 2. Make it fit, as in "Is the picture fit for a card?". Turn it the right way up, then crop or add a margin, nothing else: do not retouch it, sharpen it or redraw it. Save it as a new file, at most 2048 pixels a side, without the location data a phone puts in its photos.
 3. Go to "Save it". In its step 3, put this after the question: 「加入即表示這張圖片是你自己的，或者你有權使用；圖中的人（小朋友則由家長）亦同意。」 Leave out the part about people when there is nobody in it. The yes answers both. If the user says it is not theirs to use, offer way 2 or 3. If someone in it has not agreed, ask for another picture.
+
+### Pictures the user has put on the page
+
+They are in 我的賀卡 already, so the user has chosen them: make them into cards without asking. The line on the tile has told them about rights and people, so do not ask about that either, unless the picture gives you a reason, as above.
+
+Do it whenever you work with the page, and always before you list videos. Do not watch the page.
+
+1. Get each picture as a file, and its recording if it has one (`dashboard.md`, "How you get the picture"), and look at it.
+2. Make it fit as in way 1, step 2, choose the settings as in "Save it", steps 1 and 2, but keep the title, the festival, the wish and the switch for the words on the picture as the user left them, and save the files.
+3. Give everyone who has `new/<id>` the new `my/<folder>`, and put the finished card in the place of the new one.
+4. If the user has asked for videos, the list in `SKILL.md`, step 3, shows each of these cards with its square picture, title, wish and who speaks. The one yes to that list covers them. If not, just say which cards are ready.
+5. A picture that cannot be used stays on the page, marked 未能使用 with the reason in one line. Make no video with it, and say which receivers need another card.
 
 ### 2. You make the picture
 
@@ -94,7 +107,7 @@ If you have no way to crop, ask the user to crop it to a square on their phone.
    - **festival**: the one the user named or is making cards for. If they named none, take the next of the four to come; they see it in step 3 and can change it. `any` if the picture shows nothing of a festival and the user may want it for others too.
    - **who speaks**: a drawn character or a pet, when there is one clear face with a mouth that can be seen. Otherwise, and always with real people, `an unseen voice`.
    - **the wish** (`default_wish`): one line of spoken Cantonese that goes with this picture, 8 to 20 characters, fit for anyone who may get the card. It does not repeat the opening, and names no festival when the festival is `any`.
-   - **where the words go** (`empty_area`): the calmest part, only background, at least a third of the width and a seventh of the height, with no face, hand or paw in it and nothing that will move across it. Say it in words (`the upper left`) and as a box (`[x, y, width, height]`, fractions of the picture from the top left). Look at that part of the picture again by itself to be sure.
+   - **where the words go** (`empty_area`): the calmest part, only background, either wide (at least a third of the width and a seventh of the height) or tall (at least a fifth of the width and a third of the height, such as the plain strip you added beside a photo), with no face, body, hand or paw in it and nothing that will move across it. Say it in words (`the upper left`) and as a box (`[x, y, width, height]`, fractions of the picture from the top left). Look at that part of the picture again by itself to be sure.
    - **text colour**: `dark` on a light part, `white` on a dark one. If neither can be read easily there, choose another part, or `none`.
 2. Fill in the file below. Everything between `<` and `>` is yours to write. Leave `{GREETING}`, `{SECONDS}` and `{NAME_NOTE}` as they are: they are filled in for each receiver.
 3. Show the user the square picture with the title, the wish, who speaks and the festival, and ask one thing: 「用這些設定加入「我的賀卡」？想改哪一項，直接告訴我。」 Save both files on a yes. If they accepted the picture and these details in one go, that is the yes.
@@ -106,6 +119,7 @@ id: my/<01-grandma-garden>
 title: "<阿嫲的花園>"
 made_by: <upload, generated or reference>
 made_on: <2026-12-22>
+recording: <none, or voice.wav: its voice takes the place of the spoken greeting>
 festival: <xmas, new-year, lunar, mid-autumn or any>
 image: <picture.jpg>
 subject: "<grandma's garden in the snow>"
@@ -114,6 +128,7 @@ greeting_said_by: "<an unseen voice>"
 default_wish: "<…>"
 empty_area: "<the upper left, or none>"
 empty_area_box: <[0.05, 0.04, 0.52, 0.2]>
+festival_text: <on or off: whether 聖誕快樂！ and the like show on the picture>
 text_colour: <dark or white>
 ---
 
@@ -164,14 +179,15 @@ After about one second, <the dog in the red scarf> looks at the viewer and says,
 - **Opening**: that of the festival the user is making cards for, from the table in `SKILL.md`.
 - **For one or for many**: the user picks it for one receiver, or says 「全部用這張」 to give it to everyone chosen who has no video yet. It is never drawn at random.
 - **The first video is the test.** Nobody has tried this picture before. The first time a card is used, list everyone the user asked for as usual, say which one you make first as a test, and after the yes make only that one. Make the rest when the user is happy with it; no second yes is needed for the same list. If the prompt needed a change, save the change in `card.md`.
-- Everything else is as for AI4All's cards: the list and the yes before any video, `references/dashboard.md`, "Making a video", with the festival's words on screen as there, and nothing sent without approval.
+- **With a recording**: follow "The user's own recording" in `references/dashboard.md`. A drawn character or a pet says it with its mouth. With real people in the picture it is heard, and nobody's mouth moves. A person made by AI counts as a character, if the user says that is what it is.
+- Everything else is as for AI4All's cards: the list and the yes before any video, `references/dashboard.md`, "Making a video", with the words on screen as there, and nothing sent without approval.
 
 ## Changing and deleting one
 
-The user tells you in the chat, for example 「將「阿嫲的花園」改名做「外婆家」」 or 「刪除「外婆家」這張卡」.
+The user does it on the page (改名, 刪除), or tells you in the chat, for example 「將「阿嫲的花園」改名做「外婆家」」 or 「刪除「外婆家」這張卡」.
 
 - **Rename**: change `title` only. The id and the folder keep their names, so that receivers who have the card keep it.
 - **Another wish, voice, or place for the words**: change `card.md`. Videos already made stay as they are.
 - **Another picture**: a new card.
-- **Delete**: say which card, and how many receivers have it chosen, and ask first. Then delete that card's folder, nothing else. Videos already made stay. Receivers still without a video get a card as at the start.
+- **Delete**: say which card, and how many receivers have it chosen, and ask first. If the user pressed 刪除 on the page, the page has asked: do not ask again. Then delete that card's folder, nothing else. Videos already made stay. Receivers still without a video get a card as at the start.
 - If the user takes this skill out and adds it again, their cards are still in `my-files/` and go back on the page.

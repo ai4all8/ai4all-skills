@@ -1,5 +1,5 @@
 {
- "release": 10,
+ "release": 11,
  "master": {
   "version": "1.0.6",
   "note": "安裝時只需確認一次。更改通知，對我說「更改 AI4All 通知訊息」",
@@ -37,8 +37,8 @@
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.5.0",
-   "note": "自己加卡更快：把圖片拖進賀卡頁旁邊的對話，答一次就可以。想更新你的賀卡頁，對我說「更新賀卡頁」",
+   "version": "1.6.0",
+   "note": "賀卡頁可以直接上載自己的圖片和錄音，也可以關掉畫面文字。想更新你的賀卡頁，對我說「更新賀卡頁」",
    "title": "節日賀卡",
    "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式，也可以用你自己的圖片，或由助理畫一張新的。",
    "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
@@ -46,11 +46,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "43aa989e8355105be15f70341092fd5f33d72d8c4a031681685a11d58e6baacf",
-     "size": 12806
+     "sha256": "3e33b1f9a86025da52e27c1639ba04b7ae54e9aaaffabdcba56cef94a5e04076",
+     "size": 13640
     },
     "VERSION": {
-     "sha256": "acb57a7135b2d7d6e665f67f056e21353023b93835f54def1ae523bf76f1bfb3",
+     "sha256": "cb1d9a30bc4ab8a397f39b7d786bb82aca0b816077eefc35d7c822017d75f6a5",
      "size": 6
     },
     "about.json": {
@@ -66,16 +66,16 @@
      "size": 326378
     },
     "references/custom-cards.md": {
-     "sha256": "46bd09db7d9947ce3e18b4aa25ce857773b68fa78af32f0ace21b81b04c9052d",
-     "size": 15168
+     "sha256": "5b8fb08b8335a6e7d7a5367134ce459ad95d105879572830e89a40078099145b",
+     "size": 17390
     },
     "references/dashboard.md": {
-     "sha256": "241201fa5e6c7db49e17ec3418dc6d01920962bc12469c07aad8de7412e1ff9f",
-     "size": 11164
+     "sha256": "0a4f3043bd7f067d14c394443831ae75601222511a8bb41683f1311984a77c5b",
+     "size": 17990
     },
     "templates/README.md": {
-     "sha256": "c3bd4896ca81a5a7b5b00fa00f39edbd1e349acc3c2e45671a4e705a8fdaef78",
-     "size": 6780
+     "sha256": "537b017c60aad5bd4a7ac451bd98e410faf553a684a3b70aca2f8f14359dd6dc",
+     "size": 6811
     },
     "templates/index.md": {
      "sha256": "1b97a8cc45dee74c43d838d42db085e60365d208df6692377dd0edc08dca87fc",
