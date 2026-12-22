@@ -11,11 +11,11 @@ This skill lives inside the AI4All master skill. Run every command from the mast
 
 ## First time
 
-Ask one question, in the user's language. In Chinese:
+Ask nothing. It starts with both dramas and songs, of every type, and learns from what the user asks for. Tell the user they can ask 「最近有甚麼新劇？」 or 「推介一套劇」 at any time.
 
-> 你喜歡看劇、聽歌，還是兩樣都要？有沒有喜歡的類型（例如動作、懸疑、靈異、科幻、懷舊、情歌）？
+## What the user likes
 
-Then save the answer:
+When the user says what they like (「我喜歡靈異劇」, 「只要歌」), save it, with only the part that changes:
 
 ```
 python3 skills/hk-drama/scripts/hk_drama.py setup --kind both --likes 靈異,懷舊
@@ -24,14 +24,11 @@ python3 skills/hk-drama/scripts/hk_drama.py setup --kind both --likes 靈異,懷
 - `--kind`: `drama`, `song` or `both`.
 - `--likes`: any of 動作 懸疑 靈異 科幻 奇幻 穿越 動漫 災難 劇情 懷舊 日本 原創歌曲 經典金曲 情歌 治癒 古風. Leave it out if the user named none.
 
-Tell the user they can ask 「最近有甚麼新劇？」 or 「推介一套劇」 at any time.
-
 ## When the user asks
 
 - **What is new?** `python3 skills/hk-drama/scripts/hk_drama.py latest` (5 dramas; `--count 1` to `10`).
 - **Recommend something.** `python3 skills/hk-drama/scripts/hk_drama.py recommend` (2; `--count 1` to `4`). Add `--kind drama` or `--kind song`, and `--tag 靈異` when they name a type. Pick the nearest tag from the list above. Tags they ask for also shape later recommendations, and each run gives the next ones.
 - **Anything else about the list** (who made it, is there a horror one, when was the last episode): `python3 skills/hk-drama/scripts/hk_drama.py list` prints one line for each drama and song list. Answer from it.
-- **Change what they like**: run `setup` again with only the part that changes, for example `setup --kind song`.
 
 For `latest` and `recommend`, send `picture` with `caption` as it is. You may add one short sentence before it. If the user does not read Chinese, keep the titles and links and translate the rest.
 

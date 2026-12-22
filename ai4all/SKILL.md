@@ -1,6 +1,6 @@
 ---
 name: ai4all
-description: AI4All (4all.dev) master skill. It holds AI4All's skills and tells the user what is new. Skills inside now are HK Drama 4ALL (newest Hong Kong and Cantonese AI dramas and songs, recommendations) and 節日賀卡 (personalised Cantonese video greeting cards for Christmas, New Year, Lunar New Year and Mid-Autumn, with AI4All's pictures or the user's own). Use when the user names AI4All, asks which AI4All skills there are or wants one added, updated or removed, asks about new AI4All videos, asks what is new in 港劇, AI 短劇 or 粵語劇 or wants a drama or Cantonese song recommended, wants to send festival greeting cards (賀卡, 聖誕卡, 新年賀卡) or make one from their own photo or picture (自己加卡, 用我張相整賀卡), asks to change or stop AI4All's weekly message or notices, or when the scheduled task "AI4All weekly" runs.
+description: AI4All (4all.dev) master skill. It holds AI4All's skills and tells the user what is new. Skills inside now are HK Drama 4ALL (newest Hong Kong and Cantonese AI dramas and songs, recommendations) and 節日賀卡 (personalised Cantonese video greeting cards for Christmas, New Year, Lunar New Year and Mid-Autumn, with AI4All's pictures or the user's own). Use when the user names AI4All, asks which AI4All skills there are or wants one added, updated or removed, asks about new AI4All videos, asks what is new in 港劇, AI 短劇 or 粵語劇 or wants a drama or Cantonese song recommended, wants to send festival greeting cards (賀卡, 聖誕卡, 新年賀卡) or make one from their own photo or picture (自己加卡, 用我張相整賀卡), asks to change or stop AI4All's weekly message or notices (更改 AI4All 通知訊息), or when the scheduled task "AI4All weekly" runs.
 ---
 
 # AI4All
@@ -21,30 +21,45 @@ Run every command from this skill's folder. The scripts need Python 3.8 or later
 
 ## First time: set up
 
-Do this once, right after the skill is added.
+Do this once, right after the skill is added. The user is asked one thing, once. If `state.json` is already in this folder, they have set AI4All up before: ask nothing, change none of their choices, and tell them in one line that it is in place.
 
 1. Run `python3 scripts/ai4all.py connect`. It opens each address the skill uses, so that any permission is asked for while the user is here.
-2. Run `python3 scripts/ai4all.py skills` and tell the user what is included: each title and its line.
-3. Ask these in one short message, in the user's language. Nothing below starts without a clear yes. In Chinese:
+2. Run `python3 scripts/ai4all.py skills`, then send the user this one message, in their language. Do not list the skills in a message of their own first, and do not split it into several questions. If the command prints a skill that is not named here, add a row with its title and line. In Chinese:
 
-> AI4All 技能已準備好，想先問三件事：
-> 1. 以上技能全部加入，還是只要其中一些？
-> 2. 每星期收一則 AI4All 訊息，好嗎？內容是 AI4All 的新影片、新技能，以及已加入技能的更新，例如最新港劇和推介。時間在星期六下午至星期日中午。你可以隨時只關掉不想要的類別，或者全部停止；全部停止後，這個定時工作會自動刪除。設定只存放在我這裏，AI4All 看不到。
-> 3. 有新版本時，讓技能自動更新，好嗎？它每星期查看一次 AI4All 的 GitHub，更新後會告訴你。
+> AI4All 會為你加入以下服務：
+>
+> 1. **節日賀卡**：為每位親友製作有名字、有廣東話祝福的短片賀卡，可以用現成的圖，也可以用你自己的圖片。
+> 2. **每週訊息**：
+>    - 節日賀卡新模板
+>    - 可供安裝的新技能
+>    - AI4All 每週新片
+>    - HK Drama 4ALL 每週新片
+> 3. **本技能版本更新**
+>
+> 每週訊息之後可以隨時關掉。
+>
+> 確認加入嗎？
 
-4. Run setup with the answers. No clear yes means `no`.
+3. Nothing is added, scheduled or updated before a clear yes. One yes covers every row, the HK Drama 4ALL skill included. If the user asks about the last row: once a week the skill looks at AI4All's GitHub, takes a newer version by itself and says so in the weekly message, and they can switch that off by telling you. After the yes, run:
 
 ```
 python3 scripts/ai4all.py setup --install all --weekly yes --auto-update yes
 ```
 
-- `--install`: `all`, `none`, or ids separated by commas (`hk-drama,greeting-cards`).
+- If the user says no to all of it, run nothing. If they leave something out, do as they say without asking again: `--install none` or ids separated by commas (`hk-drama,greeting-cards`), `--weekly no`, `--auto-update no`.
 - `--links plain`: add this if your chat shows `[觀看](https://…)` as raw text instead of a word that can be tapped.
 
-5. If `task` in the output is not null, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone. Deliver it where `deliver_to` says, even if you are setting up in a side chat. Muse keeps WhatsApp and the main chat apart, so name the one you mean. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
-6. For each skill in `added`, read its file. If it has a part for the first time, follow it now.
-7. If the weekly message is on, read `references/settings.md`. If you can make the page it describes, build it and save its address as that file says. The weekly message then links to it. If you cannot, go on without it.
-8. Last, tell the user the day and time of the weekly message and which chat it comes to, and how to turn notices off: on their settings page if there is one (give the link), or by telling you, one kind or all of them.
+4. If `task` in the output is not null, create one scheduled task with exactly that `name`, day, `time` and `prompt`, repeating every week in the user's own time zone. Deliver it where `deliver_to` says, even if you are setting up in a side chat. Muse keeps WhatsApp and the main chat apart, so name the one you mean. The time was drawn at random so that not everyone reads the lists at once: do not round it or pick another, unless the user asks for a particular time. If your agent has no scheduler, say so and skip the weekly message. Everything else works.
+5. If the weekly message is on, read `references/settings.md`. If you can make the page it describes, build it and save its address as that file says. The weekly message then links to it. If you cannot, go on without it.
+6. Last, send one closing message and ask nothing in it. Fill in the day, the time and the chat, and leave out what the user did not take or what could not be made. For a skill that is not named here, add what its file says to tell the user the first time. In Chinese:
+
+> 已加入，現在就可以用：
+>
+> - 想寄賀卡，對我說「寄聖誕賀卡」。
+> - 想看劇或聽歌，問我「最近有甚麼新劇？」或「推介一套劇」。
+> - 每週訊息會在星期六 15:34 傳送到你的 WhatsApp。
+>
+> 想關掉通知，可以開啟[通知設定](https://…)，或者對我說「更改 AI4All 通知訊息」。
 
 ## Weekly message
 
@@ -54,7 +69,7 @@ When the scheduled task "AI4All weekly" runs:
 2. Run `python3 scripts/ai4all.py weekly` once.
 3. Look at `action`:
    - `send`: send ONE message, the file at `picture` with `caption` as its caption. Copy the caption exactly: same lines, same links, nothing added, nothing explained. If the picture cannot carry a caption, send the picture and then the text. If `picture` is null, send the text alone.
-   - `stop`: the user has already switched the weekly message off. Send nothing and ask nothing. Delete the scheduled task "AI4All weekly"; the user agreed to that when they set it up. If you cannot delete it without asking, leave it: it stays silent.
+   - `stop`: the user has already switched the weekly message off. Send nothing and ask nothing. Delete the scheduled task "AI4All weekly"; the task's own prompt says so, and it has nothing left to do. If you cannot delete it without asking, leave it: it stays silent.
    - `skip`: send nothing this week. Leave the task as it is.
 4. If a command itself fails, send nothing, install nothing, and leave the task as it is.
 
@@ -68,9 +83,14 @@ If the user answers a message by asking for a new skill it named, add it as in "
 
 ## Notices, updates, removal
 
-- **One kind of notice off or on**: `python3 scripts/ai4all.py notices` shows each kind by name (`kinds`), which are `off`, and the user's settings page (`page`), if there is one. Change it with `notices --off <id>` or `--on <id>`. If there is a page, set its switch to match. If the user only says 「AI4All 通知設定」, show what is on and off, give the page's link if there is one, and ask what to change.
+- **Change the notices** (「更改 AI4All 通知訊息」 or 「AI4All 通知設定」): run `python3 scripts/ai4all.py notices`.
+  - If `page` is not empty, answer with its link and ask nothing. In Chinese: 「在這裏更改：[通知設定](https://…)。下一則訊息起生效。」
+  - If it is empty and you can make the page in `references/settings.md`, build it, save its address, and answer with the link in the same way.
+  - If you cannot make one, show each kind by name (`kinds`) and whether it is `off`, and ask what to change.
+  - If `weekly` is false, the message is off and its task is gone, so the page alone cannot start it again: say so, and ask whether to start it again.
+- **One kind of notice off or on**, when the user names it: `notices --off <id>` or `--on <id>`. If there is a page, set its switch to match.
 - **Stop the weekly message** (「停止 AI4All 訊息」): run `setup --weekly no`, delete the scheduled task "AI4All weekly", and set `stopped` on the page, if there is one. Do it at once and confirm in one line. If the user pressed 全部停止 on the page instead, the next run does this by itself.
-- **Start it again**: `setup --weekly yes`. Create the task it prints as in "First time", step 5, unless that task is still there, and clear `stopped` on the page, if there is one. The kinds that were off stay off.
+- **Start it again**: `setup --weekly yes`. Create the task it prints as in "First time", step 4, unless that task is still there, and clear `stopped` on the page, if there is one. The kinds that were off stay off.
 - **Update now**: `python3 scripts/ai4all.py update`. Automatic updates: `setup --auto-update yes` or `no`.
 - **Remove everything**: if `my-files/` holds anything, say what it is, that it goes with this folder, and ask whether the user wants the pictures sent to them first. Then delete the scheduled task and the settings page, then this folder.
 

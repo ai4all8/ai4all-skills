@@ -1,15 +1,15 @@
 {
- "release": 8,
+ "release": 9,
  "master": {
-  "version": "1.0.5",
-  "note": "你自己加入的賀卡有專屬位置，更新不會改動",
+  "version": "1.0.6",
+  "note": "安裝時只需確認一次。更改通知，對我說「更改 AI4All 通知訊息」",
   "files": {
    "SKILL.md": {
-    "sha256": "dae658ff800f497b4f4de1f5fb2052ebf0523e6026e80a2b108773e53f9273eb",
-    "size": 8723
+    "sha256": "ea37ac83411dd65efb17650e09790f98cf3876717dd2657fcbfcf7e5ef53a7c0",
+    "size": 10042
    },
    "VERSION": {
-    "sha256": "8c54bfab7f1ae9bd1a7148eae41e7b0a8f4ad3726e0cac70f823a2d45db9e60c",
+    "sha256": "51c18dc8694861beb47a67894e61044864214435389f6d3a274704d9566ff96c",
     "size": 6
    },
    "skill.yaml": {
@@ -17,12 +17,12 @@
     "size": 306
    },
    "references/settings.md": {
-    "sha256": "be49eb79e5c15ee00fa716aa1e58361451d9b3aa10b987416c151b1f0734c796",
-    "size": 2257
+    "sha256": "b54bd2fcec8f3a9f315dcdaa5cc4cde3ca210b6487734a9591e7ea8c0eb6cc22",
+    "size": 2452
    },
    "scripts/ai4all.py": {
-    "sha256": "83c5fedcc69e085d8cc311965dce28d3c2c320585682c13c3ae9742a65f460cf",
-    "size": 20071
+    "sha256": "bd68af945be0c0afeccf31ca3a9bd5cd354e47989e7347e870e7371005c58920",
+    "size": 20078
    },
    "scripts/common.py": {
     "sha256": "ae3721aefe7072ded8a2dcdd3bc79029ca7b7a062198440b8d26016e3f4d5066",
@@ -245,8 +245,8 @@
   },
   {
    "id": "hk-drama",
-   "version": "1.0.2",
-   "note": "按劇名就開劇集頁",
+   "version": "1.0.3",
+   "note": "加入時不再提問。想改喜好，隨時告訴我",
    "title": "HK Drama 4ALL",
    "line": "最新的香港及粵語 AI 劇集和歌曲，按你的喜好推介，附 YouTube 連結。",
    "needs": "",
@@ -254,11 +254,11 @@
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "15eb12065e0602feabcad5a2d9c0d5af2e8e8cc6dfd9192b1e6aaf99b89e95cd",
-     "size": 3708
+     "sha256": "1272f5837fed8acd0242c9da82c16277b093e79de37620ebac0b15e7e7c92f6f",
+     "size": 3627
     },
     "VERSION": {
-     "sha256": "9fd28642d3aca191e5c7fc2383cfd6fabb2aac8743f029dabb8989ac584e31bc",
+     "sha256": "f5e5c9534532840fcd45bb002e69ed85c61dba2753450e26b448b7df1481e24d",
      "size": 6
     },
     "about.json": {

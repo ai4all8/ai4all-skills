@@ -10,7 +10,7 @@ Traditional Chinese, unless the user uses another language with you. One column,
 
 - Title 「AI4All 通知設定」, and a line: 「AI4All 每星期傳送一則訊息。你可以只關掉不想收到的類別，下一則訊息起生效。」
 - One row with a switch for each entry of `kinds` in the output of `python3 scripts/ai4all.py notices`: its name, and a switch that is on unless its id is in `off`.
-- Below them, one button 「全部停止」. Once pressed: 「已停止所有通知。其他功能照常使用。」 and a button 「重新開啟」. The switches above keep their places.
+- Below them, one button 「全部停止」. Once pressed: 「已停止所有通知，每週的定時工作會自動刪除。其他功能照常使用。」, a button 「重新開啟」, and under it 「如果之後沒有收到訊息，對我說「重新開啟 AI4All 訊息」。」 (once the task is gone, the page alone cannot bring it back). The switches above keep their places.
 - Every press is saved at once and shown as saved: 「已儲存」. The page sends nothing anywhere and starts nothing.
 - No other links, pictures or sign-in.
 

@@ -240,7 +240,7 @@ class Case(unittest.TestCase):
         return "[%s](%s/site/drama/%s/%s) | [觀看](https://youtu.be/%s)" % (name, self.base, drama, vid, vid)
 
     def end(self):
-        return "開關通知，說「AI4All 通知設定」"
+        return "開關通知，說「更改 AI4All 通知訊息」"
 
     def notices(self, *args, **kw):
         out = self.run_it("notices", *args, **kw)
@@ -787,6 +787,23 @@ class Published(unittest.TestCase):
             described = re.search(r"^description: (.+)$", f.read(), re.M).group(1)
         for name, about in self.abouts():
             self.assertIn(about["title"], described, name)
+
+    def test_setup_asks_once_and_names_everything_a_yes_starts(self):
+        with open(os.path.join(MASTER, "SKILL.md"), encoding="utf-8") as f:
+            first = re.search(r"^## First time: set up\n(.*?)^## ", f.read(), re.M | re.S).group(1)
+        asked, closing = ["\n".join(re.findall(r"^> ?(.*)$", x, re.M)) for x in re.split(r"^3\. ", first, flags=re.M)]
+        self.assertEqual(asked.count("？"), 1)
+        for title in [about["title"] for _, about in self.abouts()] + ["每週訊息", "本技能版本更新"]:
+            self.assertIn(title, asked)
+        self.assertNotRegex(re.sub("「[^」]*」", "", closing), "？")      # what the user can say to the agent is not a question to them
+        self.assertIn("setup --install all --weekly yes --auto-update yes", first)
+        with open(os.path.join(MASTER, "SKILL.md"), encoding="utf-8") as f:      # the sentence it teaches is one it knows
+            self.assertIn("更改 AI4All 通知訊息", f.read().split("## Notices, updates, removal")[1])
+        self.assertIn("更改 AI4All 通知訊息", closing)
+        for name, _ in self.abouts():                         # and a skill added with it asks nothing more
+            with open(os.path.join(HERE, "skills", name, "SKILL.md"), encoding="utf-8") as f:
+                part = re.search(r"^## First time\n(.*?)^## ", f.read(), re.M | re.S)
+            self.assertRegex(part.group(1) if part else "ask nothing", "(?i)ask nothing", name)
 
     def test_every_skill_can_be_listed(self):
         sys.path.insert(0, os.path.join(HERE, "tools"))
