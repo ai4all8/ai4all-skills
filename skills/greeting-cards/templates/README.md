@@ -9,7 +9,7 @@ It holds pictures and text only. The steps, from the request to the finished vid
 ```
 README.md                    this file: how a pair works
 index.md                     every card available now, by festival
-images/<festival>/<card>.jpg     the pictures, square, no text on them
+images/<festival>/<card>.jpg     the pictures, square, no greeting on them
 prompts/<festival>/<card>.md     the video prompt template for the picture of the same name
 ```
 
@@ -48,6 +48,8 @@ The lines at the top of each prompt file give the card's details:
 | `default_seconds` | the video length for the default greeting |
 | `empty_area`, `empty_area_box`, `text_colour` | the part of the picture that stays empty, and the text colour that reads well there |
 
+A few New Year cards have one more line, `numerals_in_picture: 2027`: the year is part of the picture. Use such a card only for that New Year.
+
 ## Filling in a prompt
 
 | Placeholder | Replace it with |
@@ -84,7 +86,7 @@ In some cards a character in the picture says the greeting. In the others nobody
 
 ### On-screen text
 
-As written, the prompts keep the picture free of text. To show the festival greeting, which the user can switch off, replace the `NO ON-SCREEN TEXT` paragraph as `references/dashboard.md`, "Making a video", says. `empty_area` is the place for it, and `empty_area_box` gives the same place as `[x, y, width, height]`, in fractions of the frame from the top left. Video tools often misspell names and Chinese characters, so keep the text short and check every take.
+As written, the prompts keep the picture free of text. To show the festival greeting, which the user can switch off, replace the `NO ON-SCREEN TEXT` paragraph as `references/dashboard.md`, "Making a video", says. `empty_area` is the place for it, and `empty_area_box` gives the same place as `[x, y, width, height]`, in fractions of the frame from the top left. A prompt with a paragraph `NUMERALS IN THE PICTURE` keeps that paragraph, with or without text on screen. Video tools often misspell names and Chinese characters, so keep the text short and check every take.
 
 ## Example
 

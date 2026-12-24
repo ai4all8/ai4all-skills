@@ -1,5 +1,5 @@
 {
- "release": 11,
+ "release": 12,
  "master": {
   "version": "1.0.6",
   "note": "安裝時只需確認一次。更改通知，對我說「更改 AI4All 通知訊息」",
@@ -37,25 +37,25 @@
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.6.0",
-   "note": "賀卡頁可以直接上載自己的圖片和錄音，也可以關掉畫面文字。想更新你的賀卡頁，對我說「更新賀卡頁」",
+   "version": "1.7.0",
+   "note": "新增 23 款新年賀卡，包括雞蛋仔、港式奶茶、菠蘿油和蛋撻。對我說「寄新年賀卡」",
    "title": "節日賀卡",
-   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕款式，也可以用你自己的圖片，或由助理畫一張新的。",
-   "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 13 MB。",
+   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕及新年款式，也可以用你自己的圖片，或由助理畫一張新的。",
+   "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 23 MB。",
    "master": "1.0.5",
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "3e33b1f9a86025da52e27c1639ba04b7ae54e9aaaffabdcba56cef94a5e04076",
-     "size": 13640
+     "sha256": "13aae0e7df0e088ec59e1c50c3aaf0fd50c8f6a675b0e456ca2e8fba0cf576f5",
+     "size": 13664
     },
     "VERSION": {
-     "sha256": "cb1d9a30bc4ab8a397f39b7d786bb82aca0b816077eefc35d7c822017d75f6a5",
+     "sha256": "bb7320d831e7a151aa901c35e7326c752fa2ef5024f30768c42319b8bed171ed",
      "size": 6
     },
     "about.json": {
-     "sha256": "0ef0afe671e82f845e3932c9a9fb0f5f41731081fd4ee8e4b90508df0acb6833",
-     "size": 557
+     "sha256": "ec347ee6b6bded8d4a84c23aaf2843469c0341efd64392e45760ebe134d32dfb",
+     "size": 566
     },
     "weekly.json": {
      "sha256": "7504c669d744c0e29ef0adcf450d182d32e61474b2d0587f433a8debb6b8da97",
@@ -70,16 +70,108 @@
      "size": 17390
     },
     "references/dashboard.md": {
-     "sha256": "0a4f3043bd7f067d14c394443831ae75601222511a8bb41683f1311984a77c5b",
-     "size": 17990
+     "sha256": "4dc274c47e2e9801bd653671e868cf1143fcdb14c1912f4dad2112c010195fcf",
+     "size": 18173
     },
     "templates/README.md": {
-     "sha256": "537b017c60aad5bd4a7ac451bd98e410faf553a684a3b70aca2f8f14359dd6dc",
-     "size": 6811
+     "sha256": "bb381a10bedb3a1bcc3e8a49d6583116476097a56691f0b48407ec0e89140a19",
+     "size": 7065
     },
     "templates/index.md": {
-     "sha256": "1b97a8cc45dee74c43d838d42db085e60365d208df6692377dd0edc08dca87fc",
-     "size": 6036
+     "sha256": "e8e3ee390b78803e7916d077f05df3297397a92d18d4dda0b998a44d80e6c90c",
+     "size": 12610
+    },
+    "templates/images/new-year/01-blue-teapot.jpg": {
+     "sha256": "5884269586a39b59faff40feae7ca174d37c47a4ff07f64aa6f3bb59c72fb7dd",
+     "size": 332418
+    },
+    "templates/images/new-year/02-golden-hourglass.jpg": {
+     "sha256": "e2f603ccb3c3809d438897a4c2c47227b797eb390ca808a0e89c36fb8c624dbc",
+     "size": 409184
+    },
+    "templates/images/new-year/03-paper-sunrise.jpg": {
+     "sha256": "2c14b476e0c0e52d8d4a022c4db06eb09b1cc910ee590661f30062f045081043",
+     "size": 295204
+    },
+    "templates/images/new-year/04-red-panda-parade.jpg": {
+     "sha256": "4cbd90aa5895e3fa3fca8a60b8986384c45fb5731d60a4bfe0b18a2b0471f7f3",
+     "size": 549001
+    },
+    "templates/images/new-year/05-number-friends.jpg": {
+     "sha256": "bdcb1901b48b9ee3cc944ba967fd266ee454e8f3a56665bb51725ae76f2860ea",
+     "size": 234578
+    },
+    "templates/images/new-year/06-flower-fireworks.jpg": {
+     "sha256": "f7f6c3763d5921de5822665a40eb7a76464ea4234e10e3b80a38a01cb5da5053",
+     "size": 639540
+    },
+    "templates/images/new-year/07-bun-and-milk-tea.jpg": {
+     "sha256": "224904ca33b3dcd25e0302ecf865ec8a4a309b19e7e6c4d3af63559c6d00fc53",
+     "size": 426819
+    },
+    "templates/images/new-year/08-egg-waffle.jpg": {
+     "sha256": "d0b44be6794b6713a3b53eb2e58cc3aece1642e53163ca9004a4dd372a0a4c19",
+     "size": 377549
+    },
+    "templates/images/new-year/09-harbour-family.jpg": {
+     "sha256": "afd08a5a5eb873285751103fa5f2ff8ee07a178b87e53427623775423f9592da",
+     "size": 382653
+    },
+    "templates/images/new-year/10-flower-clock.jpg": {
+     "sha256": "0541ac557eb7931f66e8c1619cd117252d796083f7ab2910ccae729c98f4e0c9",
+     "size": 448762
+    },
+    "templates/images/new-year/11-beach-crab.jpg": {
+     "sha256": "fb44babc95fc33652f42eaebeabf8cead8a9360ebcef31a8ab5619d5b74de447",
+     "size": 921478
+    },
+    "templates/images/new-year/12-window-joys.jpg": {
+     "sha256": "7dbdd5405d3075eb550a8d4b3b6dc41d85dff06412c2c7fce806685276714bbb",
+     "size": 601280
+    },
+    "templates/images/new-year/13-golden-wheel.jpg": {
+     "sha256": "e0c372c58562171152de1d8a04cc5677fa6891dc4959bf60157b33276df1625b",
+     "size": 548215
+    },
+    "templates/images/new-year/14-shooting-star.jpg": {
+     "sha256": "d7f9aebdd9805e7e70d999911feb33d58e9d4961abd9e32e54ff4c63894e3384",
+     "size": 403024
+    },
+    "templates/images/new-year/15-berry-bulbul.jpg": {
+     "sha256": "689851d6586097dc985811fc520a2440673016a27b7ee9831e957ec87fcffcce",
+     "size": 773502
+    },
+    "templates/images/new-year/16-balloon-basket.jpg": {
+     "sha256": "f5ef69dde6c0000acaf94f2916352c5f7d38275350af1429079f69813b2caee5",
+     "size": 436472
+    },
+    "templates/images/new-year/17-ice-toast.jpg": {
+     "sha256": "6e23e9a4d13bbe74710aaac096fba5ba09c3dd598f76226165653378475c1e52",
+     "size": 727039
+    },
+    "templates/images/new-year/18-felt-panda.jpg": {
+     "sha256": "e808844dbb8e01576b6df7398e1dacbdcb8b2c21440ce5ea6cbd1e2bf630f842",
+     "size": 509484
+    },
+    "templates/images/new-year/19-party-nap.jpg": {
+     "sha256": "65757eab39d6dfccdb4425fde76caf18b949156c1bfce1ea9301f5c89361e453",
+     "size": 596080
+    },
+    "templates/images/new-year/20-red-paper-plane.jpg": {
+     "sha256": "bb199bb046fe59ebc97c3d5276f8127b9e09c242045ddfbded7b93f1afcd1113",
+     "size": 558976
+    },
+    "templates/images/new-year/21-milk-tea.jpg": {
+     "sha256": "fe5c1992406a133834724fce79a7440e506e01b4fd66199289b0998f10cdbde0",
+     "size": 373919
+    },
+    "templates/images/new-year/22-bolo-yau.jpg": {
+     "sha256": "48978aad68ec1305b09f74c020b3f6cf9742c860f6dd6933e753c0c947490fe2",
+     "size": 434935
+    },
+    "templates/images/new-year/23-egg-tart.jpg": {
+     "sha256": "2a2bc21a1634017c80ad32851675982d66f3138c3be293f53dd5790e7fe1e67b",
+     "size": 398930
     },
     "templates/images/xmas/01-ink-dogs.jpg": {
      "sha256": "8713c461dd4df585a331f07ea716b4ba94a23f51c205cd94528efc6ff582c185",
@@ -160,6 +252,98 @@
     "templates/images/xmas/20-patchwork-goose.jpg": {
      "sha256": "5a8e63f65a592796ebb13bf72747bd78ec376c5c81ef7eef47cd6ea7ba2107bd",
      "size": 414489
+    },
+    "templates/prompts/new-year/01-blue-teapot.md": {
+     "sha256": "578e6c06e9fe2612c39bdaaec3e773ac111c1fcb98af02ba9c880d1d9699b5a4",
+     "size": 2512
+    },
+    "templates/prompts/new-year/02-golden-hourglass.md": {
+     "sha256": "893714f175e8c15838c6dcf7ba4382fe482f7b3d29cb8fe96c5c7f7d6adcdc5e",
+     "size": 2944
+    },
+    "templates/prompts/new-year/03-paper-sunrise.md": {
+     "sha256": "199387bc9124ff5dbdfaa8103f959eb210bdf723f599e61223ab3e53cf4c2325",
+     "size": 2874
+    },
+    "templates/prompts/new-year/04-red-panda-parade.md": {
+     "sha256": "a06bb8010c0c448743165372abb2f99465ee5003295aa51cfb602837400a34d4",
+     "size": 2662
+    },
+    "templates/prompts/new-year/05-number-friends.md": {
+     "sha256": "051a8c142389cb2c0bc63a6aae294e2def2d59d2993ca553d2ca6a1434b9470d",
+     "size": 2969
+    },
+    "templates/prompts/new-year/06-flower-fireworks.md": {
+     "sha256": "de0b2728fd2b26f987e2a715df394464cd97839fdd75f2cde2e6c9b2b0bf827a",
+     "size": 2544
+    },
+    "templates/prompts/new-year/07-bun-and-milk-tea.md": {
+     "sha256": "ea6fbba72d47c9db72c26e90b94275920e5eabfc3523ce3738d3f69f6619ea1e",
+     "size": 2490
+    },
+    "templates/prompts/new-year/08-egg-waffle.md": {
+     "sha256": "d1168ba9de163199e894836aa461080fd011b0ff76bafe99e736b354160e7dce",
+     "size": 2400
+    },
+    "templates/prompts/new-year/09-harbour-family.md": {
+     "sha256": "d630b445aa000b61fb8e59c1fede66bcc83dd05da5da0247c8912bbd49bf518f",
+     "size": 2646
+    },
+    "templates/prompts/new-year/10-flower-clock.md": {
+     "sha256": "49f0e78dc1b46293f9862a91932222be05587f48bb73e3452f8de202a2fffb3a",
+     "size": 2484
+    },
+    "templates/prompts/new-year/11-beach-crab.md": {
+     "sha256": "81a92273c790eb766136141f3070196eec4e96c9f8704660fa39e9f27bb88920",
+     "size": 2882
+    },
+    "templates/prompts/new-year/12-window-joys.md": {
+     "sha256": "bcf2c0e4cebb728333102be798d15d19288cac6fba8acc3ad6572bcd125864ff",
+     "size": 2398
+    },
+    "templates/prompts/new-year/13-golden-wheel.md": {
+     "sha256": "ba4017dc2b2bd76cc7d22bba79a0c018777f0382f5b79aba18603a449c5de7a6",
+     "size": 2475
+    },
+    "templates/prompts/new-year/14-shooting-star.md": {
+     "sha256": "04455bcdd9fdb0946940e6d2056d3a8d07a77e4b05260860619980847bf084fe",
+     "size": 2857
+    },
+    "templates/prompts/new-year/15-berry-bulbul.md": {
+     "sha256": "a2cc9fe4cc01cdd58086feee323e9a7247fab7c6ed6f978f1904b268f66d49be",
+     "size": 2513
+    },
+    "templates/prompts/new-year/16-balloon-basket.md": {
+     "sha256": "9f6edefdce77b45839daea4730a02d38ff37cda3ec34126f621d09729d8a62ec",
+     "size": 2997
+    },
+    "templates/prompts/new-year/17-ice-toast.md": {
+     "sha256": "904342bbe65408f41e98d94f18c67e953e17d444d12cd26be192b213e652df60",
+     "size": 2440
+    },
+    "templates/prompts/new-year/18-felt-panda.md": {
+     "sha256": "efcaf4190531c8b76c9cce8837cedbdb5d32065c7a61d46e666720c3d20bdae2",
+     "size": 2921
+    },
+    "templates/prompts/new-year/19-party-nap.md": {
+     "sha256": "0f8e2bd7efebea67b9c1bc7f11e820e7f0028b568ee1e7f9ff111e4ce33b3d0a",
+     "size": 2522
+    },
+    "templates/prompts/new-year/20-red-paper-plane.md": {
+     "sha256": "e69a659abaa042b13ef93f800b7e64460f4c60dd06931ef276ad45f8e5e29538",
+     "size": 2878
+    },
+    "templates/prompts/new-year/21-milk-tea.md": {
+     "sha256": "517869dbfe62768385f569dafd7eaee5750044b99d461ca21fb06e2e84c26d38",
+     "size": 2459
+    },
+    "templates/prompts/new-year/22-bolo-yau.md": {
+     "sha256": "a44b4c53fbfa5f02dc5bad420bd52c0c35a43b39ca943f646a60260d9c50cde5",
+     "size": 2500
+    },
+    "templates/prompts/new-year/23-egg-tart.md": {
+     "sha256": "6405bb851727fad8ede71183315ec1cedbd2574f42dbd74173e4dc8e4e2b048e",
+     "size": 2381
     },
     "templates/prompts/xmas/01-ink-dogs.md": {
      "sha256": "5fdbfd4c45d25c2da211e0295274c2fb3c685e6ffaadc2e715e9108ea1164435",

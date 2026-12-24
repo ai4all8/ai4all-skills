@@ -47,7 +47,7 @@ If the user only wants cards for three people or fewer, skip the page: agree the
 
 For each receiver:
 
-- **Card**: drawn at random from the festival's cards and kept once drawn. Never draw a card whose `suits` in `templates/index.md` has love, couple or romantic (in `xmas`, cards 06 and 09): only the user picks those, by hand. 隨機再抽 draws again; the picker shows every card. The user's own cards, 「我的賀卡」, are never drawn either: the user picks one by hand, for one receiver or for all of them. If the festival has only their own cards, a receiver has no card until the user picks one.
+- **Card**: drawn at random from the festival's cards and kept once drawn. Never draw a card whose `suits` in `templates/index.md` has love, couple or romantic (in `xmas`, cards 06 and 09; in `new-year`, card 13): only the user picks those, by hand. 隨機再抽 draws again; the picker shows every card. The user's own cards, 「我的賀卡」, are never drawn either: the user picks one by hand, for one receiver or for all of them. If the festival has only their own cards, a receiver has no card until the user picks one.
 - **名稱**: the name to be spoken. Starts as the display name, or the name typed into 自己加名; blank means no name.
 - **預設訊息**: starts as the card's own `default_wish` and changes with the card. Can be edited or switched off.
 - **自訂訊息**: blank at first. Default only, custom only, or both.

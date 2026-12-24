@@ -98,10 +98,10 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
    They appear gently while the greeting is spoken and stay to the end. "May" is written letter by letter. No other letters, words, numbers, subtitles, captions or logos at any time.
    ```
 
-   Without a name line, leave out the sentence about it too. If nothing is to show, keep the prompt as it is: it asks for a picture without text.
+   Without a name line, leave out the sentence about it too. A paragraph `NUMERALS IN THE PICTURE` stays in the prompt in every case. If nothing is to show, keep the prompt as it is: it asks for a picture without text.
 4. The spoken message is never shown as subtitles. Chinese on screen is written left to right, like the greeting line, and kept to a few characters. Spell a phrase the user adds character by character in the prompt.
 5. An unseen voice is a woman's unless the user wants another: change the VOICE line.
-6. Look at frames from the middle and the end of every take: each line exact and in its place, no missing, doubled or wrong character, nothing extra. Where the user has switched the words off, any letter that appears is a failed take. Make a failed take again. If the text fails twice, make the card with no text and tell the user. With real people in the picture, also follow "Photos of real people" in `custom-cards.md`.
+6. Look at frames from the middle and the end of every take: each line exact and in its place, no missing, doubled or wrong character, nothing extra. On a card with `numerals_in_picture`, the 2027 belongs to the picture: it must be there, whole and unchanged. Where the user has switched the words off, any letter that appears is a failed take. Make a failed take again. If the text fails twice, make the card with no text and tell the user. With real people in the picture, also follow "Photos of real people" in `custom-cards.md`.
 7. Keep the size the tool gives, 720p or better.
 
 ### The user's own recording
