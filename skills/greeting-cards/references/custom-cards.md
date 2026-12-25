@@ -1,6 +1,6 @@
 # 自己加卡: cards the user makes
 
-The user can add cards of their own and use them again like the ones in `templates/`. On the page they are the group 「我的賀卡」. Each card belongs to one of the four festivals, also one that has no cards in `templates/` yet, or to `any`. The page shows it under its own festival only, and an `any` card under all four.
+The user can add cards of their own and use them again like the ones in `templates/`. On the page they are the group 「我的賀卡」. Each card belongs to one of the four festivals (also one that has no cards in `templates/` yet), to 其他 (`other`, any other occasion), or to `any`. The page shows it under its own choice only, and an `any` card under all five.
 
 ## Where they are kept
 
@@ -51,7 +51,7 @@ Do it whenever you work with the page, and always before you list videos. Do not
 ### 2. You make the picture
 
 1. You need a tool that makes pictures. Without one, say so and offer way 1.
-2. If the user has said what they want to see, ask nothing more. Choose the rest yourself: a look that suits it, the festival's colours, where the words will go.
+2. If the user has said what they want to see, ask nothing more. Choose the rest yourself: a look that suits it, the festival's or the occasion's colours, where the words will go.
 3. Say in one line that you are making one picture, and what it uses of their allowance or credits if your tool says so. Then make **one**, with the prompt in "The prompt for a new picture".
 4. Look at it yourself first: square, no letters or signature anywhere, an empty area for the words, nothing wrong with hands, legs, eyes or the number of things. If it fails, you may make it again once without asking. After that, show what you have.
 5. Show it and ask: 「用這張，還是要改？改一次會再用一次生圖用量。」 Make another only when the user asks. No card is saved and no video is made before they accept a picture.
@@ -72,8 +72,8 @@ Ways 2 and 3: no famous people, and no characters, brands or logos that belong t
 ## The prompt for a new picture
 
 ```
-A square festive greeting-card illustration, 1:1. LOOK: {medium, line, texture, colours}.
-SUBJECT: {who or what}, {what it is doing}, {where}. {one or two things that belong to the festival}.
+A square greeting-card illustration, 1:1. LOOK: {medium, line, texture, colours}.
+SUBJECT: {who or what}, {what it is doing}, {where}. {one or two things that belong to the festival or the occasion}.
 ARRANGEMENT: the subject sits {where in the picture}, whole, not cut off by the edge. {empty area} is calm, plain background with nothing in it, about a quarter of the picture.
 MOOD: {two or three words}.
 No letters, words, numbers, signature, logo, watermark, border or frame anywhere.
@@ -104,9 +104,9 @@ If you have no way to crop, ask the user to crop it to a square on their phone.
 
 1. Look at the picture and settle these yourself:
    - **title** (`title`): two to six Chinese characters.
-   - **festival**: the one the user named or is making cards for. If they named none, take the next of the four to come; they see it in step 3 and can change it. `any` if the picture shows nothing of a festival and the user may want it for others too.
+   - **festival**: the one the user named or is making cards for. 其他 (`other`) when they are making cards for another occasion, or the picture is plainly for one (a birthday cake). If they named none, take the next of the four to come; they see it in step 3 and can change it. `any` if the picture shows nothing of a festival or an occasion and the user may want it for others too.
    - **who speaks**: a drawn character or a pet, when there is one clear face with a mouth that can be seen. Otherwise, and always with real people, `an unseen voice`.
-   - **the wish** (`default_wish`): one line of spoken Cantonese that goes with this picture, 8 to 20 characters, fit for anyone who may get the card. It does not repeat the opening, and names no festival when the festival is `any`.
+   - **the wish** (`default_wish`): one line of spoken Cantonese that goes with this picture, 8 to 20 characters, fit for anyone who may get the card. It does not repeat the opening or the 祝賀語. With `any` it names no festival; with `other` it names no festival either, and an occasion only if the picture is plainly for it.
    - **where the words go** (`empty_area`): the calmest part, only background, either wide (at least a third of the width and a seventh of the height) or tall (at least a fifth of the width and a third of the height, such as the plain strip you added beside a photo), with no face, body, hand or paw in it and nothing that will move across it. Say it in words (`the upper left`) and as a box (`[x, y, width, height]`, fractions of the picture from the top left). Look at that part of the picture again by itself to be sure.
    - **text colour**: `dark` on a light part, `white` on a dark one. If neither can be read easily there, choose another part, or `none`.
 2. Fill in the file below. Everything between `<` and `>` is yours to write. Leave `{GREETING}`, `{SECONDS}` and `{NAME_NOTE}` as they are: they are filled in for each receiver.
@@ -120,7 +120,7 @@ title: "<阿嫲的花園>"
 made_by: <upload, generated or reference>
 made_on: <2026-12-22>
 recording: <none, or voice.wav: its voice takes the place of the spoken greeting>
-festival: <xmas, new-year, lunar, mid-autumn or any>
+festival: <xmas, new-year, lunar, mid-autumn, other or any>
 image: <picture.jpg>
 subject: "<grandma's garden in the snow>"
 real_people: <yes or no>
@@ -176,7 +176,7 @@ After about one second, <the dog in the red scarf> looks at the viewer and says,
 
 ## Using one
 
-- **Opening**: that of the festival the user is making cards for, from the table in `SKILL.md`.
+- **Opening**: that of the festival the user is making cards for, from the table in `SKILL.md`. Under 其他, the receiver's 祝賀語, or none.
 - **For one or for many**: the user picks it for one receiver, or says 「全部用這張」 to give it to everyone chosen who has no video yet. It is never drawn at random.
 - **The first video is the test.** Nobody has tried this picture before. The first time a card is used, list everyone the user asked for as usual, say which one you make first as a test, and after the yes make only that one. Make the rest when the user is happy with it; no second yes is needed for the same list. If the prompt needed a change, save the change in `card.md`.
 - **With a recording**: follow "The user's own recording" in `references/dashboard.md`. A drawn character or a pet says it with its mouth. With real people in the picture it is heard, and nobody's mouth moves. A person made by AI counts as a character, if the user says that is what it is.

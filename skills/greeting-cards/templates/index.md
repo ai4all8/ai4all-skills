@@ -1,6 +1,6 @@
 # Index of greeting cards
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 Every card available now is listed here. Each card is one picture and one prompt file with the same name. How to use a pair is in [README.md](README.md). Cards the user made are not in this list: see `references/custom-cards.md`, one folder up.
 
@@ -12,6 +12,7 @@ Every card available now is listed here. Each card is one picture and one prompt
 | [New Year](#new-year) (新年) | `new-year` | 23 | 新年快樂！ |
 | Lunar New Year (農曆新年) | `lunar` | none yet, planned |  |
 | Mid-Autumn Festival (中秋節) | `mid-autumn` | none yet, planned |  |
+| [Other occasions](#other) (其他) | `other` | 5 | written by the user |
 
 ## xmas
 
@@ -75,3 +76,17 @@ New Year (新年), 23 cards.
 | `new-year/21-milk-tea` | [picture](images/new-year/21-milk-tea.jpg) | [prompt](prompts/new-year/21-milk-tea.md) | milk tea cup surfing on its saucer | funny, hong kong, kids | the cup of milk tea | 祝你好似港式奶茶咁，香香滑滑，順順利利！ |
 | `new-year/22-bolo-yau` | [picture](images/new-year/22-bolo-yau.jpg) | [prompt](prompts/new-year/22-bolo-yau.md) | jumping pineapple bun with butter | funny, hong kong, kids | the pineapple bun | 祝你好似菠蘿油咁，油水多多，笑口常開！ |
 | `new-year/23-egg-tart` | [picture](images/new-year/23-egg-tart.jpg) | [prompt](prompts/new-year/23-egg-tart.md) | egg tart with two sparklers | funny, hong kong, kids | the egg tart | 新鮮出爐喇！祝你甜甜蜜蜜，個心暖粒粒！ |
+
+## other
+
+Other occasions (其他), 5 cards.
+
+- **Opening greeting:** none of its own. It is what the user writes (祝賀語), or nothing. The wishes name no festival and no occasion.
+
+| Card | Picture | Prompt | Shows | Suits | Greeting said by | Default wish |
+|---|---|---|---|---|---|---|
+| `other/01-gift-hedgehog` | [picture](images/other/01-gift-hedgehog.jpg) | [prompt](prompts/other/01-gift-hedgehog.md) | hedgehog carrying a present | cute, warm, friends | the hedgehog | 送份小禮物畀你，祝你日日都開開心心！ |
+| `other/02-leaf-frog` | [picture](images/other/02-leaf-frog.jpg) | [prompt](prompts/other/02-leaf-frog.md) | frog waving a heart-shaped leaf | funny, bright, friends | the frog | 送你一塊心心葉，祝你事事順利，笑口常開！ |
+| `other/03-hello-owl` | [picture](images/other/03-hello-owl.jpg) | [prompt](prompts/other/03-hello-owl.md) | baby owl saying hello | friendly, calm, family | an unseen voice | 多謝你一直都喺度，祝你一切安好，萬事如意！ |
+| `other/04-letter-bunny` | [picture](images/other/04-letter-bunny.jpg) | [prompt](prompts/other/04-letter-bunny.md) | bunny holding a letter with a heart | gentle, warm, family | an unseen voice | 呢封信載滿我嘅祝福，願你心想事成！ |
+| `other/05-teacup-hamsters` | [picture](images/other/05-teacup-hamsters.jpg) | [prompt](prompts/other/05-teacup-hamsters.md) | three hamsters in a pink teacup | cute, funny, kids | the white hamster in the middle | 我哋三個一齊祝你，每一日都咁開心！ |

@@ -4,7 +4,7 @@ Build the page as a lasting web page with saved state that you can read and the 
 
 ## The page
 
-- **Top**: title 「揀邊個收到{節日}卡」, a festival menu (聖誕節, 新年, 農曆新年, 中秋節; the choice is kept), progress 「已揀 N 人 · 已寄出 M 人」.
+- **Top**: title 「揀邊個收到{節日}卡」, a festival menu (聖誕節, 新年, 農曆新年, 中秋節, 其他; the choice is kept; under 其他 the title is 「揀邊個收到賀卡」), progress 「已揀 N 人 · 已寄出 M 人」.
 - **Side menu** (tabs on a phone), each list with its count and how many are chosen:
   1. **自己加名**: My list. Always there, first, and the list shown when the page opens with no other.
   2. **IG**: Mutual / Following / Followers. Only once the Instagram list has been fetched.
@@ -19,7 +19,7 @@ Build the page as a lasting web page with saved state that you can read and the 
 - **自訂 panel** (opens under the row):
   - the card, large, with the words on it exactly as the video will have them (see "The words on the picture"); arrows to change card; 隨機再抽 (which leaves out the couple cards and the user's own, like the first draw); a grid of all cards with real thumbnails and titles;
   - in the same grid, after AI4All's cards, the group **我的賀卡**: the user's own cards for this festival or for any, each with its title and **全部用這張**, which first asks 「為 N 人換成這張？」 and then gives the card to everyone chosen in the list shown who has no video yet. Last in the group, on a row of its own and across the whole width, the tile **自己加卡**: see "The 自己加卡 tile". Each of the user's own cards has 改名 and 刪除 on it; 刪除 asks first and says how many receivers have the card.
-  - 名稱, 預設訊息 with its switch, 自訂訊息, 額外 video 生成指示, 畫面文字 ("The words on the picture"); the live greeting line; saved automatically, 已自動儲存;
+  - 名稱, 預設訊息 with its switch, 自訂訊息, under 其他 only 祝賀語 and 英文祝賀語 (see "其他: the user's own greeting"), 額外 video 生成指示, 畫面文字 ("The words on the picture"); the live greeting line; saved automatically, 已自動儲存;
   - **影片預覽**: a player, or 「未有預覽」; a comment box 「邊度要改？」 with **儲存留言**, then 「已儲存，返去對話叫我生成」. Do not label it 重新生成: the page cannot start anything; **可以寄出**, which the user presses when they are happy with the video (Instagram lists only); **下載影片**, on every list, the file named after the receiver;
   - **寄送狀態**: 已寄出 with its time, or 未寄出; for 自己加名 and WhatsApp, 已準備 once the video is there; a switch for cards sent by hand.
 - **Several at once**: for 自己加名 and WhatsApp, a list of the videos that are ready, each with 下載影片, and 已準備 / 未準備 counts, in the place where Instagram has 寄送批次.
@@ -31,7 +31,7 @@ Build the page as a lasting web page with saved state that you can read and the 
 The user puts pictures of their own into the page here, by dropping or uploading them. Nothing has to be said or sent in the chat, and the page does not send them there.
 
 - **The tile**: 「把圖片拖到這裏，或者按一下上載」, on a phone 「按一下上載圖片或拍照」. Below it, smaller: 「JPG、PNG 或 WebP。請用你自己的，或者你有權使用的圖片；圖中的人（小朋友則由家長）亦要同意。」 It takes a dropped, chosen or pasted picture, and several at once. It changes colour while a picture is over it. A picture dropped beside the tile must not make the browser leave the page.
-- **The form**: under the tile, 「待加入的賀卡（1）」 with one form for each picture: the picture, 「賀卡名稱（可留空）」 (never filled in with the file's name), 「適用節日」 (the festival shown, or 全部節日), 「祝福語（可留空）」, 「錄音（可留空）」 (see "Recordings on the page"), a switch 「畫面顯示節日祝賀語」 (see "The words on the picture"), and the buttons **加入賀卡** and **取消**.
+- **The form**: under the tile, 「待加入的賀卡（1）」 with one form for each picture: the picture, 「賀卡名稱（可留空）」 (never filled in with the file's name), 「適用節日」 (the festival shown, 其他, or 全部節日), 「祝福語（可留空）」, 「錄音（可留空）」 (see "Recordings on the page"), a switch 「畫面顯示節日祝賀語」 (see "The words on the picture"), and the buttons **加入賀卡** and **取消**.
 - **After 加入賀卡**: it is a card in 我的賀卡 at once, marked 新加入, and can be chosen for a receiver or with 全部用這張 like any other card. If the wish was left blank, the greeting line shows the opening and the name until you have written one, and 自訂訊息 works as usual.
 - **How it is kept**: the page turns the picture the right way up and saves it as JPEG with the longest side 2048 pixels at most, never larger than the original. This also leaves out the location data a phone puts in its photos. If a picture cannot be opened: 「未能開啟這張圖片，請改用 JPG 或 PNG。」 If it cannot be saved: 「未能儲存，請再試一次。」 Never show a card that is not saved.
 
@@ -54,12 +54,22 @@ The user's own voice in the video, instead of a generated one. They upload it he
 
 You get the file as in "How you get the picture". What you do with it is in "The user's own recording".
 
+## 其他: the user's own greeting
+
+Under 其他 the 自訂 panel has two more fields, after 自訂訊息. Under the four festivals they are not shown.
+
+- 「祝賀語（可留空）」, with 「例如：生日快樂！」 in the empty field, and under it 「會讀出，也會顯示在畫面上。建議八個字以內，太長影片容易寫錯。」
+- 「英文祝賀語（可留空）」, with 「例如：Happy Birthday」 in the empty field, and under it 「只會顯示在畫面上。」
+- **套用到所有人** beside them, which first asks 「為 N 人套用這個祝賀語？」 and gives both to everyone chosen in the list shown who has no video yet.
+
+The live greeting line puts the 祝賀語 where a festival has its opening, and leaves the place empty when there is none.
+
 ## The words on the picture
 
-The festival's two lines (聖誕快樂！ / Merry X'mas) and the English name. The user decides whether they are there and where. They are only what is seen: switching them off changes nothing in what is said.
+The festival's two lines (聖誕快樂！ / Merry X'mas) and the English name. Under 其他, the user's 祝賀語 and 英文祝賀語 take the place of the festival's lines. The user decides whether they are there and where. They are only what is seen: switching them off changes nothing in what is said.
 
 - **畫面文字**, a part of the 自訂 panel, has:
-  - a switch **節日祝賀語**, with the festival's words beside it so that the user knows what it is about: 「聖誕快樂！ / Merry X'mas」. On at first;
+  - a switch **節日祝賀語**, with the festival's words beside it so that the user knows what it is about: 「聖誕快樂！ / Merry X'mas」. On at first. Under 其他 it is called **祝賀語** and shows the user's own words; while both are blank it is greyed out, with 「未寫祝賀語」;
   - a switch **英文名**. On at first;
   - **文字位置**: 自動, 左上, 上方, 右上, 左邊, 右邊, 左下, 下方, 右下. 自動 at first;
   - **套用到所有人**, which first asks 「為 N 人套用這些畫面文字設定？」 and does it for everyone chosen in the list shown who has no video yet.
@@ -72,7 +82,7 @@ The festival's two lines (聖誕快樂！ / Merry X'mas) and the English name. T
 
 ## What it stores
 
-For each receiver and festival: `id`, `source` (manual, instagram, whatsapp), `username`, `displayName`, `category` (manual, mutual, followers-only, following-only, recent, year, group), `cardName`, `useDefault`, `defaultMessage`, `customMessage`, `recording`, `additionalInstruction`, `assignedCardId`, `showFestivalText`, `showEnglishNameOnScreen`, `textPlace`, `previewComment`, `regenerateRequested`, `previewStatus`, `approved`, `preparedAt`, `sentAt`, `sentBatch`, `sentCardId`. `selected` and `alsoInBoth` are shared by all festivals.
+For each receiver and festival: `id`, `source` (manual, instagram, whatsapp), `username`, `displayName`, `category` (manual, mutual, followers-only, following-only, recent, year, group), `cardName`, `useDefault`, `defaultMessage`, `customMessage`, `recording`, `additionalInstruction`, `assignedCardId`, `showFestivalText`, `showEnglishNameOnScreen`, `textPlace`, and under 其他 `greetingText` and `greetingTextEn`, `previewComment`, `regenerateRequested`, `previewStatus`, `approved`, `preparedAt`, `sentAt`, `sentBatch`, `sentCardId`. `selected` and `alsoInBoth` are shared by all festivals.
 
 For each of the user's own cards: `id`, `title`, `festival`, `wish`, `picture`, `recording`, `showFestivalText`, `textPlace`, `status` (new, ready, or not usable with a `note`), `renamedAt`, `deletedAt`, `addedAt`.
 
@@ -88,7 +98,7 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
 
 1. The first frame is `templates/images/<festival>/<card>.jpg`, 1:1, exactly as it is. Sound on. For a card of the user's own (`my/<folder>`), it is the picture in `../../my-files/greeting-cards/<folder>/`.
 2. The prompt is in `templates/prompts/<festival>/<card>.md`, or for a card of the user's own in its `card.md`. Fill in `{GREETING}`, `{SECONDS}` and `{NAME_NOTE}` as `templates/README.md` says. If your video tool cannot make a clip that long, shorten the message, not the speaking time.
-3. **On-screen text.** Take it from the receiver's 畫面文字: the festival's two lines only if 節日祝賀語 is on, the name only if 英文名 is on and there is an English name, in the place chosen under 文字位置, or with 自動 in the card's `empty_area` and `text_colour`. If there is anything to show, replace the prompt's whole `NO ON-SCREEN TEXT` paragraph with this one, with the lines that are left and broken as on the page:
+3. **On-screen text.** Take it from the receiver's 畫面文字: the festival's two lines (under 其他, whichever of 祝賀語 and 英文祝賀語 are filled in) only if 節日祝賀語 is on, the name only if 英文名 is on and there is an English name, in the place chosen under 文字位置, or with 自動 in the card's `empty_area` and `text_colour`. If there is anything to show, replace the prompt's whole `NO ON-SCREEN TEXT` paragraph with this one, with the lines that are left and broken as on the page:
 
    ```
    ON-SCREEN TEXT: in {empty_area}, in {text_colour} lettering that suits the picture, exactly these lines and nothing else:

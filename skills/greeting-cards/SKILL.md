@@ -1,15 +1,15 @@
 ---
 name: greeting-cards
-description: 節日賀卡, a skill inside the AI4All master skill. Makes a short video greeting card for each of the user's friends, with the friend's name and a spoken Cantonese greeting or the user's own recording, as files to share by hand or sent by Instagram DM once the user has approved them. Read when the user wants to send festival greeting cards (寄賀卡, 聖誕卡, 新年賀卡, 賀年卡, 中秋賀卡), wants a greeting video for someone, wants a card made from their own photo or picture, from one you draw or from a reference picture (自己加卡, 用我張相整賀卡) or with their own voice (用我段錄音), or goes on with cards already started.
+description: 節日賀卡, a skill inside the AI4All master skill. Makes a short video greeting card for each of the user's friends, for a festival or any other occasion such as a birthday or a wedding, with the friend's name and a spoken Cantonese greeting or the user's own recording, as files to share by hand or sent by Instagram DM once the user has approved them. Read when the user wants to send greeting cards for a festival or another occasion (寄賀卡, 聖誕卡, 新年賀卡, 賀年卡, 中秋賀卡, 生日卡, 結婚賀卡), wants a greeting video for someone, wants a card made from their own photo or picture, from one you draw or from a reference picture (自己加卡, 用我張相整賀卡) or with their own voice (用我段錄音), or goes on with cards already started.
 ---
 
 # 節日賀卡 (greeting cards)
 
-Each receiver gets a short video of their own: a festival picture comes alive, a character in it or an unseen voice says a Cantonese greeting with their name, and the festival greeting shows on screen unless the user switches it off. The user chooses and customises on a page. You make previews and take comments. Then the user shares the videos by hand, or you send them on Instagram, five at a time. Made by AI4All.
+Each receiver gets a short video of their own: a picture comes alive, a character in it or an unseen voice says a Cantonese greeting with their name, and the festival's greeting, or under 其他 the user's own, shows on screen unless the user switches it off. The user chooses and customises on a page. You make previews and take comments. Then the user shares the videos by hand, or you send them on Instagram, five at a time. Made by AI4All.
 
 This skill lives inside the AI4All master skill and has no scripts. The paths below start at this folder: `references/dashboard.md` (the page, and the rules for making a video), `references/custom-cards.md` (cards the user makes), `templates/` (AI4All's cards), `assets/` (a header picture for the page).
 
-`templates/index.md` lists the festivals that have AI4All's cards now. If the user asks for New Year, Lunar New Year or Mid-Autumn and it has none, say so, and offer both: a card of their own for it (see "Cards of their own"), or a festival that has cards. For any other occasion, name the festivals that have cards. Do not make up cards yourself to fill the gap: a picture is made only when the user asks for one.
+`templates/index.md` lists the festivals, and 其他, that have AI4All's cards now. If the user asks for New Year, Lunar New Year or Mid-Autumn and it has none, say so, and offer both: a card of their own for it (see "Cards of their own"), or a festival that has cards. Any other occasion, such as a birthday, a wedding or a thank-you, is 其他: see "其他: any occasion". Do not make up cards yourself to fill the gap: a picture is made only when the user asks for one.
 
 ## First time
 
@@ -53,7 +53,7 @@ For each receiver:
 - **自訂訊息**: blank at first. Default only, custom only, or both.
 - **額外 video 生成指示**: free text, such as another line to show in the video.
 - **Their own recording**: a WAV, MP3 or M4A the user uploads on the page, for one receiver or for a card of their own, or sends in the chat (「用我段錄音」). It takes the place of the whole spoken greeting. The page always has a place for it. Your video tool may take no sound file: then you put the recording in an mp4 yourself and give it that. Follow "Recordings on the page" and "The user's own recording" in `references/dashboard.md`.
-- **畫面文字**, the words on the picture: a switch for 節日祝賀語 (such as 聖誕快樂！ / Merry X'mas), a switch for 英文名, both on at first, and 文字位置. Only English names are shown on screen, because video tools often get Chinese names wrong. See "The words on the picture" in `references/dashboard.md`.
+- **畫面文字**, the words on the picture: a switch for 節日祝賀語 (such as 聖誕快樂！ / Merry X'mas; under 其他, the user's own words), a switch for 英文名, both on at first, and 文字位置. Only English names are shown on screen, because video tools often get Chinese names wrong. See "The words on the picture" in `references/dashboard.md`.
 - A live line shows what will be said: 「{名稱}，{開場白}{預設訊息}{自訂訊息}」.
 
 | Festival | Opening, spoken and on screen | English line on screen |
@@ -62,8 +62,22 @@ For each receiver:
 | `new-year` 新年 | 新年快樂！ | Happy New Year |
 | `lunar` 農曆新年 | 恭喜發財！ | Happy Lunar New Year |
 | `mid-autumn` 中秋節 | 中秋快樂！ | Happy Mid-Autumn |
+| `other` 其他 | the user's 祝賀語, or none | the user's 英文祝賀語, or none |
 
 Who is chosen is shared by all festivals. The rest is kept for each festival.
+
+## 其他: any occasion
+
+For a card that is not for one of the four festivals: a birthday, a wedding, a graduation, a new home, a thank-you. It is the fifth choice on the page's festival menu (`other`). AI4All puts no words of its own in it: the user writes the greeting.
+
+- **祝賀語** (for example 生日快樂！): said as the opening, before the wish, and shown on the picture. One field for both, so it is written once.
+- **英文祝賀語** (for example Happy Birthday): shown on the picture only.
+- Both may be left blank. Then nothing is said before the wish, and only the English name, if it is on, is on the picture: 「May，{預設訊息}{自訂訊息}」.
+- They are set for each receiver, and 套用到所有人 gives them to everyone chosen in the list shown who has no video yet.
+- If the user names the occasion in the chat (「整張生日卡畀 May」), fill in its usual words (生日快樂！, Happy Birthday) and show them in the list of videos, where the user can change or clear them. Otherwise leave both blank, and do not ask.
+- If the user's own message already holds the 祝賀語, say it once only.
+- **Cards**: AI4All's cards in `other` in `templates/index.md`, and the user's own cards for 其他 or for any festival. AI4All's cards for the four festivals are not offered here: their pictures and wishes belong to the festival. A card you draw for 其他 follows what the user asked for, a cake for a birthday say.
+- There is no reminder for 其他: it has no date.
 
 ## Cards of their own
 

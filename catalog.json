@@ -1,15 +1,15 @@
 {
- "release": 12,
+ "release": 13,
  "master": {
-  "version": "1.0.6",
-  "note": "安裝時只需確認一次。更改通知，對我說「更改 AI4All 通知訊息」",
+  "version": "1.0.7",
+  "note": "生日、結婚等賀卡要求，也會交給節日賀卡技能。",
   "files": {
    "SKILL.md": {
-    "sha256": "ea37ac83411dd65efb17650e09790f98cf3876717dd2657fcbfcf7e5ef53a7c0",
-    "size": 10042
+    "sha256": "27703ba54eb695d8b9fdff36d5f2ace9a3bcb47dcf572368aee62c315b4627c3",
+    "size": 10145
    },
    "VERSION": {
-    "sha256": "51c18dc8694861beb47a67894e61044864214435389f6d3a274704d9566ff96c",
+    "sha256": "6d6b9230dd8b8aac527f8929b7c2fc1fa0365deccca856216de979d6f5c6a6fe",
     "size": 6
    },
    "skill.yaml": {
@@ -37,25 +37,25 @@
  "skills": [
   {
    "id": "greeting-cards",
-   "version": "1.7.0",
-   "note": "新增 23 款新年賀卡，包括雞蛋仔、港式奶茶、菠蘿油和蛋撻。對我說「寄新年賀卡」",
+   "version": "1.8.0",
+   "note": "新增「其他」：生日、結婚等任何場合都可以做賀卡，祝賀語由你自己寫，附 5 款新卡。",
    "title": "節日賀卡",
-   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕及新年款式，也可以用你自己的圖片，或由助理畫一張新的。",
-   "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 23 MB。",
+   "line": "為每位親友製作有名字、有廣東話祝福的短片賀卡，做好後自行分享，或經 Instagram 私訊寄出。現有聖誕及新年款式，也可以用你自己的圖片，或由助理畫一張新的。生日、結婚等其他場合也可以，祝賀語由你自己寫。",
+   "needs": "只需要可以生成有聲影片的工具。想由助理畫新賀卡，還要有生成圖片的工具。想由助理直接寄出，才要連接 Instagram 及 Instagram Messages，並只限寄給已追蹤你的人。圖片約 26 MB。",
    "master": "1.0.5",
    "added": "2026-12-21",
    "files": {
     "SKILL.md": {
-     "sha256": "13aae0e7df0e088ec59e1c50c3aaf0fd50c8f6a675b0e456ca2e8fba0cf576f5",
-     "size": 13664
+     "sha256": "c09bc4f42e68afd582c31b09ace9b65b693f0686e990e353bb4e7766a74a3f08",
+     "size": 15494
     },
     "VERSION": {
-     "sha256": "bb7320d831e7a151aa901c35e7326c752fa2ef5024f30768c42319b8bed171ed",
+     "sha256": "3eb1ef94b5890ca727158b106142685c8733b0ace5bcb4cf3f0ac14f9f0643f4",
      "size": 6
     },
     "about.json": {
-     "sha256": "ec347ee6b6bded8d4a84c23aaf2843469c0341efd64392e45760ebe134d32dfb",
-     "size": 566
+     "sha256": "73ac801f203f0dcea4b76945b68a5e6d659f9cca437b4701aa341d021275ebac",
+     "size": 635
     },
     "weekly.json": {
      "sha256": "7504c669d744c0e29ef0adcf450d182d32e61474b2d0587f433a8debb6b8da97",
@@ -66,20 +66,20 @@
      "size": 326378
     },
     "references/custom-cards.md": {
-     "sha256": "5b8fb08b8335a6e7d7a5367134ce459ad95d105879572830e89a40078099145b",
-     "size": 17390
+     "sha256": "1d93c5b428ab2374ab34f9e7f1198ca0d5ef53101fe14de3ae446c7baf4373f5",
+     "size": 17743
     },
     "references/dashboard.md": {
-     "sha256": "4dc274c47e2e9801bd653671e868cf1143fcdb14c1912f4dad2112c010195fcf",
-     "size": 18173
+     "sha256": "c57d229dab6ea4dbe5a000ae41970e216686125f204483e2758b63f572646bf2",
+     "size": 19483
     },
     "templates/README.md": {
-     "sha256": "bb381a10bedb3a1bcc3e8a49d6583116476097a56691f0b48407ec0e89140a19",
-     "size": 7065
+     "sha256": "72135930565bbed9201de6fd9c1a89c4901ea42d71c7e7e02a21d97557c51b2d",
+     "size": 7285
     },
     "templates/index.md": {
-     "sha256": "e8e3ee390b78803e7916d077f05df3297397a92d18d4dda0b998a44d80e6c90c",
-     "size": 12610
+     "sha256": "d2fe653f2bc6d411f6300f55fb73dc4331691d2b4076bf632c95af930e9434f4",
+     "size": 14233
     },
     "templates/images/new-year/01-blue-teapot.jpg": {
      "sha256": "5884269586a39b59faff40feae7ca174d37c47a4ff07f64aa6f3bb59c72fb7dd",
@@ -172,6 +172,26 @@
     "templates/images/new-year/23-egg-tart.jpg": {
      "sha256": "2a2bc21a1634017c80ad32851675982d66f3138c3be293f53dd5790e7fe1e67b",
      "size": 398930
+    },
+    "templates/images/other/01-gift-hedgehog.jpg": {
+     "sha256": "cf7e31795f21c99499841585796bc037088542cf1730df523ecf05ee8889d7cf",
+     "size": 552969
+    },
+    "templates/images/other/02-leaf-frog.jpg": {
+     "sha256": "2a3a8752582d69f0baf79520ea5057e396b6c793e8888ba185bfbc3f4fa38f88",
+     "size": 472524
+    },
+    "templates/images/other/03-hello-owl.jpg": {
+     "sha256": "09c268a9e730d41d41b8c6e634024309cc0ac5068ee4ea522a892c0e31d420d7",
+     "size": 498713
+    },
+    "templates/images/other/04-letter-bunny.jpg": {
+     "sha256": "9ad64b024d81363c069d511cbb4c25eaa5e46ab9eecd9a2ed1f0b47878219c19",
+     "size": 510158
+    },
+    "templates/images/other/05-teacup-hamsters.jpg": {
+     "sha256": "4517af0449ca82824f07868f52fe32abd880a00c1d306515b5bbd3cab837da1a",
+     "size": 268375
     },
     "templates/images/xmas/01-ink-dogs.jpg": {
      "sha256": "8713c461dd4df585a331f07ea716b4ba94a23f51c205cd94528efc6ff582c185",
@@ -344,6 +364,26 @@
     "templates/prompts/new-year/23-egg-tart.md": {
      "sha256": "6405bb851727fad8ede71183315ec1cedbd2574f42dbd74173e4dc8e4e2b048e",
      "size": 2381
+    },
+    "templates/prompts/other/01-gift-hedgehog.md": {
+     "sha256": "d97e1f2f5e04d9a949473983e3d5925f619b0b3a03ed3901a36320c1129b322e",
+     "size": 2434
+    },
+    "templates/prompts/other/02-leaf-frog.md": {
+     "sha256": "562b0b94036e32fa57122a5a7fc625ae98b833e235ad042fb92d8ca519d40836",
+     "size": 2354
+    },
+    "templates/prompts/other/03-hello-owl.md": {
+     "sha256": "d7414fabde3b9e4ac9c4860c0d12ae8c0d9e89d4327a75102cd782178a5ad37b",
+     "size": 2372
+    },
+    "templates/prompts/other/04-letter-bunny.md": {
+     "sha256": "09ce0dfb143e4ced359d6598cdc4c154beb68e4fd5e6d5f68e1750bc15c860a3",
+     "size": 2333
+    },
+    "templates/prompts/other/05-teacup-hamsters.md": {
+     "sha256": "3cdbb40362e7d66c5767c9053c29bc58733a32cee30287c0ba91c4b99a0e65b6",
+     "size": 2353
     },
     "templates/prompts/xmas/01-ink-dogs.md": {
      "sha256": "5fdbfd4c45d25c2da211e0295274c2fb3c685e6ffaadc2e715e9108ea1164435",

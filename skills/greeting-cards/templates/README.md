@@ -1,6 +1,6 @@
 # Greeting cards: pictures and video prompts
 
-A collection of festive pictures, each paired with a video prompt template. A video model given one picture as the first frame, together with its prompt, makes a short greeting video in which the greeting is spoken in Cantonese.
+A collection of greeting-card pictures, for festivals and for any other occasion, each paired with a video prompt template. A video model given one picture as the first frame, together with its prompt, makes a short greeting video in which the greeting is spoken in Cantonese.
 
 It holds pictures and text only. The steps, from the request to the finished video, are in `SKILL.md`, one folder up.
 
@@ -20,7 +20,7 @@ images/xmas/04-rainbow-penguin.jpg
 prompts/xmas/04-rainbow-penguin.md
 ```
 
-Festival folders: `xmas` (Christmas), `new-year` (New Year), `lunar` (Lunar New Year) and `mid-autumn` (Mid-Autumn Festival, 中秋節). A folder appears once it has cards; [index.md](index.md) shows which ones do.
+Festival folders: `xmas` (Christmas), `new-year` (New Year), `lunar` (Lunar New Year), `mid-autumn` (Mid-Autumn Festival, 中秋節), and `other` (其他: any other occasion, such as a birthday or a wedding). A folder appears once it has cards; [index.md](index.md) shows which ones do.
 
 ## Finding a card
 
@@ -64,7 +64,7 @@ A few New Year cards have one more line, `numerals_in_picture: 2027`: the year i
 [name，] opening greeting + wish
 ```
 
-- The **opening greeting** belongs to the festival, for example 聖誕快樂！ for Christmas. `index.md` gives it for each festival.
+- The **opening greeting** belongs to the festival, for example 聖誕快樂！ for Christmas. `index.md` gives it for each festival. Under `other` there is none of its own: it is the greeting the user writes (祝賀語), or nothing.
 - The **wish** is the card's `default_wish`. A **custom message** takes its place.
 - The **name** is optional. With no name, the greeting starts at the opening greeting.
 - If the custom message already names the festival, leave out the opening greeting. If it already has the name, do not add the name again.
