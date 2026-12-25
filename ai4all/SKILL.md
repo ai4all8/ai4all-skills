@@ -13,11 +13,15 @@ Run every command from this skill's folder. The scripts need Python 3.8 or later
 
 `python3 scripts/ai4all.py skills` prints one line for each AI4All skill: its `id`, `title`, what it does (`line`), what it needs, and whether it is `added` here.
 
-- **Added:** read the file named in `read` (`skills/<id>/SKILL.md`) and follow it. Its own paths start at its own folder.
+- **Added:** read the file named in `read` (`skills/<id>/SKILL.md`) and follow it. Its own paths start at its own folder. If there is a file `my-files/<id>/own-changes.md`, read it too: it says what the user has had changed.
 - **Not added:** tell the user AI4All has a skill for this, say what it needs, and ask. Only on a yes: `python3 scripts/ai4all.py install <id>`, then read the file named in `read`, and if it has a part for the first time, follow it.
 - Take one out: `python3 scripts/ai4all.py remove <id>`. If `kept` in the output names a folder, what the user made with that skill is still there, for when they add it again. Tell them so.
 
 **`my-files/<id>/` is the user's own folder**: what they made with a skill, such as their own greeting cards. Updates, removals and new skills never touch it. Save there only as the skill's file says, and delete something there only when the user asks.
+
+**When the user wants a skill to work differently**, for example with a tool they have set you up with, write it in `my-files/<id>/own-changes.md`: a few plain lines, with the date, never a password, key or token. Do not edit the skill's own files, because an update replaces them. The user's changes go before what the skill's file says about tools, looks and ways of working. They never set aside a yes the skill asks for, or its rules on privacy.
+
+**If files were edited all the same**, an update first copies them to `my-files/<id>/edited/<version>/`, and `edited` in the output of `update` names those folders. When you find one that `own-changes.md` does not mention yet: compare it with the new files, write what the user had wanted into `own-changes.md`, name the folder there as done, and tell the user in one line. Leave the copies where they are.
 
 ## First time: set up
 

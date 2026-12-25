@@ -4,7 +4,8 @@
 The list (catalog.json on main) names a release, the master's files and every skill's files, each with its size
 and SHA-256. A file is fetched only from that release's tag, only when it differs from the copy here, and only
 into this folder. Every file must match its size and SHA-256. The settings files (state.json) and everything in
-my-files/, which is what the user made, are never read, changed or removed.
+my-files/, which is what the user made, are never read, changed or removed. A file that was changed here since
+AI4All delivered it is copied to my-files/<skill>/edited/<version>/ before a newer one takes its place.
 New scripts must pass their own check before the swap, and the old files are put back if the swap fails.
 """
 import concurrent.futures
@@ -21,6 +22,7 @@ import common
 ROOT = common.ROOT
 REPO = "https://raw.githubusercontent.com/ai4all8/ai4all-skills"
 CATALOG = os.path.join(ROOT, "catalog.json")        # the list as it was at the last look
+LISTED = os.path.join(ROOT, ".listed")              # for each part, the files AI4All last delivered, with their SHA-256
 ENTRY = "scripts/ai4all.py"
 CHECK_DAYS = 7                 # how often to look at the list
 SLACK = 6 * 3600               # a weekly run a little early still counts as seven days
@@ -159,6 +161,50 @@ def inside(root, path):
     return os.path.realpath(path).startswith(os.path.realpath(root) + os.sep)
 
 
+def delivered(part, root):
+    """(version, {path: SHA-256}) of what AI4All last put in this folder. The files are None if that is not known."""
+    try:
+        was = common.version(root)
+        number(was)
+    except (OSError, ValueError):
+        return "unknown", None
+    try:
+        note = common.load(os.path.join(LISTED, part + ".json"))
+        if note and note["version"] == was:
+            return was, dict(note["files"])
+    except (ValueError, KeyError, TypeError):
+        pass
+    cat = held() or {"master": None, "skills": []}      # a copy from before these notes were kept
+    info = cat["master"] if part == "master" else skill(cat, part)
+    return was, {p: f["sha256"] for p, f in info["files"].items()} if info and info["version"] == was else None
+
+
+def note_delivered(part, info):
+    os.makedirs(LISTED, exist_ok=True)
+    common.save(os.path.join(LISTED, part + ".json"), {"version": info["version"], "files": {p: f["sha256"] for p, f in info["files"].items()}})
+
+
+def keep_edited(part, root, paths):
+    """Copy the files among these that were changed or added here, so that an update does not lose someone's work."""
+    was, files = delivered(part, root)
+    for path in paths if files is not None else []:
+        source = os.path.join(root, path)
+        now = digest(source)
+        if now and now != files.get(path) and inside(root, source):
+            target = os.path.join(ROOT, MINE, "ai4all" if part == "master" else part, "edited", was, path)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+
+
+def edited():
+    """The folders in which such copies are kept."""
+    out = []
+    for name in sorted(os.listdir(os.path.join(ROOT, MINE))) if os.path.isdir(os.path.join(ROOT, MINE)) else []:
+        top = os.path.join(ROOT, MINE, name, "edited")
+        out += ["%s/%s/edited/%s" % (MINE, name, v) for v in sorted(os.listdir(top))] if os.path.isdir(top) else []
+    return out
+
+
 def sync(part, cat):
     """Make the master ("master") or one skill match the list. True when files changed. Raises, with the old
     files still in place, if anything is wrong."""
@@ -173,6 +219,7 @@ def sync(part, cat):
     need = sorted(p for p in files if digest(os.path.join(root, p)) != files[p]["sha256"])
     gone = sorted(p for p in here(root, master) if p not in files) if os.path.isdir(root) else []
     if not need and not gone:
+        note_delivered(part, info)
         return False
     made = not os.path.isdir(root)
     new, old = os.path.join(ROOT, ".new", part), os.path.join(ROOT, ".old", part)
@@ -203,6 +250,8 @@ def sync(part, cat):
                     shutil.copy2(os.path.join(root, path), os.path.join(new, path))
             subprocess.run([sys.executable, "-B", os.path.join(new, entry), "selfcheck"], check=True, capture_output=True,
                            timeout=60, env={**os.environ, "AI4ALL_HOME": ROOT})
+        if not made:
+            keep_edited(part, root, need + gone)
         done = []
         try:
             for path in need + gone:
@@ -241,4 +290,5 @@ def sync(part, cat):
         top = os.path.relpath(d, root).split(os.sep)[0]
         if d != root and not not_ours(top, master) and not os.listdir(d):
             os.rmdir(d)
+    note_delivered(part, info)
     return True

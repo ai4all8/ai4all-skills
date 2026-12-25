@@ -5,6 +5,9 @@ picture.jpg
 weekly.jpg
 .new/
 .old/
+.listed/
 /ai4all/skills/
 /ai4all/catalog.json
 /ai4all/my-files/
+# Words to keep out of this repository, kept on the releasing computer only
+/tests/keep-out.txt

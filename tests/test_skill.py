@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASTER = os.path.join(HERE, "ai4all")
 DRAMA = os.path.join(HERE, "skills", "hk-drama")
 NOT_OURS = ("state.json", "catalog.json", "picture.jpg", "weekly.jpg")
+KEEP_OUT = "tests/keep-out.txt"                                 # not in the repository: words that must never be in it
 WEEK = 7 * 86400
 
 
@@ -699,6 +700,59 @@ class OwnCards(Case):
             up.os.replace = real
         self.still_mine()
 
+    def edits(self):
+        """What the agent changed in AI4All's own files, although it should not."""
+        self.write("skills/cards/SKILL.md", b"# cards\nmake the videos with the tool we set up\n")
+        self.write("skills/cards/references/our-tool.md", b"how we use it\n")
+        kept = "my-files/cards/edited/1.0.0/"
+        self.mine.update({kept + "SKILL.md": b"# cards\nmake the videos with the tool we set up\n", kept + "references/our-tool.md": b"how we use it\n"})
+
+    def test_what_the_agent_edited_is_copied_before_an_update_replaces_it(self):
+        self.edits()
+        out = self.take(versions={"cards": "1.0.1"}, change={"cards": {"templates/index.md": b"new list\n"}})
+        self.assertEqual((self.read("skills/cards/SKILL.md"), self.has("skills/cards/references")), ("# cards\n", False))
+        self.assertEqual(out["edited"], ["my-files/cards/edited/1.0.0"])
+        self.still_mine()                                     # index.md was not edited, so there is no copy of it
+        self.take(versions={"cards": "1.0.2"}, change={"cards": {"templates/index.md": b"newer list\n"}})
+        self.still_mine()                                     # and nothing new is kept when nothing was edited
+
+    def test_edits_are_kept_on_the_way_from_a_master_that_did_not_do_so(self):
+        """The step to this release: no notes of what was delivered, and the master updates itself first."""
+        self.edits()
+        shutil.rmtree(os.path.join(self.root, ".listed"))
+        self.take(versions={"master": "1.9.0", "cards": "1.0.1"}, change={"master": {"more.md": b"m\n"}, "cards": {"templates/index.md": b"new list\n"}})
+        self.assertEqual(self.read("skills/cards/SKILL.md"), "# cards\n")
+        self.still_mine()
+
+    def test_edits_are_kept_when_the_list_here_is_newer_than_the_files(self):
+        """Without automatic updates the list is read every week and the files stay as they are."""
+        self.edits()
+        self.edit_state(auto_update=False, checked=0)
+        self.publish(versions={"cards": "1.0.1"}, change={"cards": {"templates/index.md": b"new list\n"}})
+        self.weekly()
+        self.take(versions={"cards": "1.0.2"}, change={"cards": {"SKILL.md": b"# newer\n"}})
+        self.assertEqual(self.read("skills/cards/SKILL.md"), "# newer\n")
+        self.still_mine()
+
+    def test_edits_of_the_master_are_kept_too(self):
+        self.write("SKILL.md", b"# ours\n")
+        self.mine["my-files/ai4all/edited/1.0.0/SKILL.md"] = b"# ours\n"
+        self.take(versions={"master": "1.9.0"}, change={"master": {"more.md": b"m\n"}})
+        self.assertNotEqual(self.read("SKILL.md"), "# ours\n")
+        self.still_mine()
+
+    def test_no_copy_no_update(self):
+        """If a copy cannot be made, the edited file is not replaced."""
+        self.edits()
+        self.mine = {k: v for k, v in self.mine.items() if "/edited/" not in k}
+        self.write("my-files/cards", b"a file where the folder should be")
+        self.mine["my-files/cards"] = b"a file where the folder should be"
+        self.publish(versions={"cards": "1.0.1"}, change={"cards": {"templates/index.md": b"new list\n"}})
+        self.run_it("update")
+        self.assertIn("cards was not updated", self.err)
+        self.assertIn("the tool we set up", self.read("skills/cards/SKILL.md"))
+        self.still_mine()
+
     def test_an_older_master_does_not_take_a_cards_skill_that_needs_this(self):
         self.publish(versions={"cards": "1.0.1"}, change={"cards": {"SKILL.md": b"# new\n"}}, meta={"cards": {**self.meta["cards"], "master": "1.0.5"}})
         self.run_it("update")
@@ -781,6 +835,76 @@ class Published(unittest.TestCase):
     def test_no_test_address_or_key_in_what_is_published(self):
         for path, text in self.texts():
             self.assertNotRegex(text, r"127\.0\.0\.1|localhost|AIza|api[_-]?key\s*=", path)
+
+    def everything(self):
+        """Every file of the repository that git would publish: (path from the top, bytes)."""
+        for d, dirs, names in os.walk(HERE):
+            top = d == HERE
+            dirs[:] = [x for x in dirs if x not in ("__pycache__", ".git", ".new", ".old") and not (d == MASTER and x in ("skills", "my-files"))]
+            for n in names:
+                path = os.path.relpath(os.path.join(d, n), HERE).replace(os.sep, "/")
+                if path != KEEP_OUT and not n.endswith(".pyc") and (top or n not in NOT_OURS):
+                    with open(os.path.join(d, n), "rb") as f:
+                        yield path, f.read()
+
+    def test_nothing_personal_and_no_key_is_published(self):
+        never = [r"/home/\w", r"/Users/\w", r"\b[A-Z]:\\\w",                                     # someone's own folders
+                 r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){2,3}\b",              # a private network
+                 r"\+\d[\d -]{8,}\d",                                                            # a telephone number
+                 r"\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}", r"\bgh[a-z]_\w{20,}", r"\bgithub_pat_\w{20,}", r"\bAKIA[0-9A-Z]{16}\b",
+                 r"\bAIza[\w-]{20,}", r"\bxox[a-z]-\w{10,}", r"-{5}BEGIN", r"\beyJ[\w-]{20,}\.[\w-]{10,}"]   # keys
+        local = os.path.join(HERE, KEEP_OUT)
+        if os.path.exists(local):
+            with open(local, encoding="utf-8") as f:
+                never += ["(?i)" + x.strip() for x in f if x.strip() and not x.startswith("#")]
+        elif os.environ.get("AI4ALL_RELEASING"):
+            self.fail("%s is missing: a release is made only where the words to keep out are known" % KEEP_OUT)
+        seen = 0
+        for path, data in self.everything():
+            if path.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                text = path
+            else:
+                text = path + "\n" + data.decode("utf-8")
+                for address in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text):
+                    self.assertEqual(address, "info@4all.dev", path)
+            for bad in never:
+                self.assertNotRegex(text, bad, path)
+            seen += 1
+        self.assertGreater(seen, 100)
+
+    def test_pictures_carry_no_hidden_data(self):
+        pictures = [(p, b) for p, b in self.everything() if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+        self.assertGreater(len(pictures), 40)
+        for path, b in pictures:
+            self.assertTrue(path.endswith(".jpg") and b[:2] == b"\xff\xd8", path)
+            at = 2
+            while b[at + 1] != 0xDA:                          # every part before the picture itself
+                self.assertEqual(b[at], 0xFF, path)
+                self.assertFalse(0xE1 <= b[at + 1] <= 0xEF or b[at + 1] == 0xFE, "%s has a part %02X: place, camera, author or a comment" % (path, b[at + 1]))
+                at += 2 + int.from_bytes(b[at + 2:at + 4], "big")
+            self.assertEqual(b.rstrip(b"\0")[-2:], b"\xff\xd9", path)    # and nothing after it
+
+    def test_cards_are_made_with_the_agents_own_tools_unless_the_user_changed_it(self):
+        text = {}
+        for name in ("SKILL.md", "references/dashboard.md", "references/custom-cards.md"):
+            with open(os.path.join(HERE, "skills", "greeting-cards", name), encoding="utf-8") as f:
+                text[name] = f.read()
+            self.assertNotRegex(text[name], r"(?i)\bcredits?\b|external tool|command line|API key", name)
+        needs = text["SKILL.md"].split("\n## What it needs\n")[1].split("\n## ")[0]
+        for s in ("Your own built-in video tool", "your own built-in picture tool", "The tools that come with you are the default", "Do not set up, offer or name another",
+                  "What the user has already changed stays", "own-changes.md", "Write no password, key or token"):
+            self.assertIn(s, needs)
+
+    def test_words_on_the_picture_and_an_older_page(self):
+        with open(os.path.join(HERE, "skills", "greeting-cards", "references", "dashboard.md"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn("never stands alone", page.split("\n## The words on the picture\n")[1].split("\n## ")[0])
+        self.assertIn("Never join two with 「/」", page.split("\n## Making a video\n")[1])
+        older = page.split("\n## Bringing an older page up to date\n")[1].split("\n## ")[0]
+        for s in ("every card in `templates/index.md`", "自己加卡 tile", "recordings", "Leave everything the user has filled in as it is", "Make no video and no picture"):
+            self.assertIn(s, older)
+        with open(os.path.join(HERE, "skills", "greeting-cards", "SKILL.md"), encoding="utf-8") as f:
+            self.assertIn('"Bringing an older page up to date"', f.read())
 
     def test_the_master_names_every_skill_it_holds(self):
         with open(os.path.join(MASTER, "SKILL.md"), encoding="utf-8") as f:

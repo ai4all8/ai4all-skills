@@ -24,7 +24,15 @@ Build the page as a lasting web page with saved state that you can read and the 
   - **寄送狀態**: 已寄出 with its time, or 未寄出; for 自己加名 and WhatsApp, 已準備 once the video is there; a switch for cards sent by hand.
 - **Several at once**: for 自己加名 and WhatsApp, a list of the videos that are ready, each with 下載影片, and 已準備 / 未準備 counts, in the place where Instagram has 寄送批次.
 - **A festival with no cards of AI4All's**: 「這個節日的賀卡尚未推出，你可以先用自己的卡。」 with 我的賀卡 and its 自己加卡 tile below.
-- **The user's own cards on the page**: they are kept in `../../my-files/greeting-cards/` (see `custom-cards.md`), and the page shows them. Whenever you build, open or change the page, first do to the folders what the user has done on the page (改名, 刪除, new pictures), then bring 我的賀卡 in line with the folders. If any part of the page is not as described in this file, because it was made with an older version, bring it up to date, also when the user says 「更新賀卡頁」, and leave everything the user has filled in as it is.
+- **The user's own cards on the page**: they are kept in `../../my-files/greeting-cards/` (see `custom-cards.md`), and the page shows them. Whenever you build, open or change the page, first do to the folders what the user has done on the page (改名, 刪除, new pictures), then bring 我的賀卡 in line with the folders.
+
+## Bringing an older page up to date
+
+A page made with an older version of this skill lacks what came later. Update it when the user says 「更新賀卡頁」, or says yes to your offer.
+
+1. Do all of it in one go, not only what the last update brought: every festival and 其他 in the menu, every card in `templates/index.md` under its own festival, the 自己加卡 tile with its upload and form, the recordings, and the words on the picture. Go through this file from top to bottom and compare.
+2. Leave everything the user has filled in as it is: receivers, who is chosen, which card they have, messages, recordings, videos, what is sent, and the festival shown. Count them before and after.
+3. Make no video and no picture for this. When it is done, say in a few lines what was added, and that the user's own entries are unchanged.
 
 ## The 自己加卡 tile
 
@@ -75,7 +83,7 @@ The festival's two lines (聖誕快樂！ / Merry X'mas) and the English name. U
   - **套用到所有人**, which first asks 「為 N 人套用這些畫面文字設定？」 and does it for everyone chosen in the list shown who has no video yet.
 
   Each switch works by itself. With one off, only the other's words show. With both off there are no words on the picture. The preview changes at once.
-- **自動 is the card's own place**: inside its `empty_area_box`, in its `text_colour`, all lines whole and as large as the place allows. Never a fixed place of the page's own. In a narrow, tall place, such as the plain strip beside a photo, break the lines: 聖誕 / 快樂！ / Merry / X'mas. In a low, wide one, put the two side by side on one line.
+- **自動 is the card's own place**: inside its `empty_area_box`, in its `text_colour`, all lines whole and as large as the place allows. Never a fixed place of the page's own. In a narrow, tall place, such as the plain strip beside a photo, put them on more lines, broken between words: first 聖誕, then 快樂！, then Merry, then X'mas. A mark such as ！ or ， stays on the line of the word before it and never stands alone: keep 快樂！ together as one piece that cannot break, and make the letters a little smaller if it does not fit. In a low, wide place, put the two side by side on one line.
 - **Never over a face, a person or the main thing in the picture**, and always in a colour that reads well there: dark on a light part, white on a dark one.
 - **A card with `empty_area: none`, and a picture the user has just added**: 節日祝賀語 is off at first, so no words appear. The user can switch it on and choose a place. If they have not touched it, switch it on when you have made the picture into a card and found a good place.
 - **For one of the user's own cards**, the switch in its form, and on the card afterwards, is where everyone who gets the card starts. A receiver's own setting goes before it.
@@ -108,6 +116,8 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
    They appear gently while the greeting is spoken and stay to the end. "May" is written letter by letter. No other letters, words, numbers, subtitles, captions or logos at any time.
    ```
 
+   Give every line of text a line of its own, as here. Never join two with 「/」 or another mark: the tool would draw the mark on the picture. The 「/」 between the Chinese and the English is only for the switch on the page. A mark such as ！ stays with the word before it.
+
    Without a name line, leave out the sentence about it too. A paragraph `NUMERALS IN THE PICTURE` stays in the prompt in every case. If nothing is to show, keep the prompt as it is: it asks for a picture without text.
 4. The spoken message is never shown as subtitles. Chinese on screen is written left to right, like the greeting line, and kept to a few characters. Spell a phrase the user adds character by character in the prompt.
 5. An unseen voice is a woman's unless the user wants another: change the VOICE line.
@@ -118,7 +128,7 @@ Watercolour paper, light in both themes: ivory #F8F3E9, ink #2E2C29, taupe for s
 
 The user can upload a recording on the page ("Recordings on the page"), or send one in the chat (「用我段錄音」, 「用我把聲」, a WAV, an mp3 or a voice memo), to be the voice of a card, any card, instead of a generated voice. It takes the place of the whole spoken greeting: do not add the opening, the wish or the name. Before you list videos, look at every receiver and card for one.
 
-**A video tool usually takes no sound file. Do not tell the user it cannot be done, and do not have a voice generated instead: put the recording in an mp4 first (step 4), or lay it over the finished video (step 5).**
+**Your video tool may take no sound file. Do not tell the user it cannot be done, and do not have a voice generated instead: put the recording in an mp4 first (step 4), or lay it over the finished video (step 5).**
 
 1. The page has told the user whose voice it may be. For one sent in the chat, ask once, if you do not know: 「這段錄音是你自己的聲音，或者對方同意你使用嗎？」 If not, do not use it. No famous voices.
 2. Write down its length. The video is that long plus about 2 seconds, in whole seconds, 8 at least: the voice starts after 1 second, and the picture holds still at the end. If that is longer than your video tool can make, or than 15 seconds, ask for a shorter recording. Do not speed it up or cut it.
@@ -133,4 +143,4 @@ The user can upload a recording on the page ("Recordings on the page"), or send 
 6. Compare the finished sound with the recording. If the tool changed the voice, put the recording back in place of the sound track. Then ask the user to watch and listen once.
 7. If you cannot make the mp4, or your tool takes no video reference, use 5 with a card that has an unseen voice, and say so.
 
-The recording goes to your own video tool and nowhere else.
+The recording goes to the tool that makes the video, and nowhere else.

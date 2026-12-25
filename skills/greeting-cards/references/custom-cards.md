@@ -14,8 +14,8 @@ my-files/greeting-cards/01-grandma-garden/voice.wav      the user's recording fo
 
 - **Never put a card of the user's anywhere in this skill's own folder.** An update removes every picture there that is not on AI4All's list. No update, new card, new festival or removal of this skill touches `my-files/`.
 - The id is `my/` and the folder's name: `my/01-grandma-garden`. AI4All's cards never start with `my/`. The name is the next free number and one to three short English words, in small letters with hyphens. Never write over a folder that is there.
-- There is no list to keep up. To see the user's cards, look at the folders. A folder without the picture and `card.md` is not a card.
-- Write only here and on the user's page. The picture goes to your own picture or video tool when one is used, and nowhere else. Nothing goes to AI4All.
+- There is no list to keep up. To see the user's cards, look at the folders. A folder without the picture and `card.md` is not a card: `edited/` holds copies an update has kept, and `own-changes.md` is what the user has had changed.
+- Write only here and on the user's page. The picture goes to the tool that makes the picture or the video, and nowhere else. Nothing goes to AI4All.
 
 ## Three ways to add one
 
@@ -50,9 +50,9 @@ Do it whenever you work with the page, and always before you list videos. Do not
 
 ### 2. You make the picture
 
-1. You need a tool that makes pictures. Without one, say so and offer way 1.
+1. Use your own built-in picture tool, or the one the user has set you up with (`SKILL.md`, "What it needs"). Without one, say so and offer way 1.
 2. If the user has said what they want to see, ask nothing more. Choose the rest yourself: a look that suits it, the festival's or the occasion's colours, where the words will go.
-3. Say in one line that you are making one picture, and what it uses of their allowance or credits if your tool says so. Then make **one**, with the prompt in "The prompt for a new picture".
+3. Say in one line that you are making one picture, and what it uses of their allowance if your tool says so. Then make **one**, with the prompt in "The prompt for a new picture".
 4. Look at it yourself first: square, no letters or signature anywhere, an empty area for the words, nothing wrong with hands, legs, eyes or the number of things. If it fails, you may make it again once without asking. After that, show what you have.
 5. Show it and ask: 「用這張，還是要改？改一次會再用一次生圖用量。」 Make another only when the user asks. No card is saved and no video is made before they accept a picture.
 

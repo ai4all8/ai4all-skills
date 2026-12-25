@@ -362,7 +362,7 @@ def cmd_update(_args):
     look(state, True)
     said, state["notes"] = state["notes"], {}     # the user is told now, so the weekly message need not repeat it
     common.save_state(state)
-    show(version=common.version(), skills=state["installed"], updated=bool(said) or state["installed"] != before, notes=said)
+    show(version=common.version(), skills=state["installed"], updated=bool(said) or state["installed"] != before, notes=said, edited=update.edited())
 
 
 def cmd_connect(_args):
